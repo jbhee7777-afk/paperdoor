@@ -153,7 +153,7 @@
       this.endEl = el('div', 'overlay ending', st); this.endEl.hidden = true;
 
       // 빈 곳 클릭 = 선택 해제, 누른 자리에 잉크 자국
-      this.viewEl.addEventListener('click', (e) => { if (e.target === this.viewEl && this.s.sel) { this.s.sel = null; this.renderInv(); } });
+      this.viewEl.addEventListener('click', (e) => { if ((e.target === this.viewEl || e.target.classList.contains('wall')) && this.s.sel) { this.s.sel = null; this.renderInv(); } });
       st.addEventListener('pointerdown', (e) => this.ripple(e));
       st.addEventListener('contextmenu', (e) => { e.preventDefault(); if (this.s.sel) { this.s.sel = null; this.renderInv(); } });
 
@@ -271,18 +271,32 @@
       if (this.beams.dataset.src !== beamSrc) { this.beams.dataset.src = beamSrc; this.beams.src = beamSrc || 'data:,'; }
       if (window.Sfx && window.Sfx.ambient) window.Sfx.ambient(room.ambient ? room.ambient(s) : null);
 
-      if (this.renderedView !== s.view) {
-        this.viewEl.querySelectorAll('.hit').forEach((h) => h.remove());
-        const old = this.viewEl.querySelectorAll('.obj');
-        if (!first) { old.forEach((n) => { n.classList.add('leaving'); setTimeout(() => n.remove(), 320); }); } else old.forEach((n) => n.remove());
-        this.nodes = new Map();
-        this.renderedView = s.view;
-        this.viewEl.classList.remove('enter'); void this.viewEl.offsetWidth; this.viewEl.classList.add('enter');
+      // 벽마다 자기 층(wall)을 따로 두고 한 번 그려 둔 뒤 보이기/숨기기만 바꾼다 → 벽을 돌려도 다시 그리지 않아 바로 보인다
+      const wallList = (vid) => {
+        const v = room.views[vid];
+        // room.frame: 방마다 다른 앞쪽 틀(인형의 집 단면, 서까래, 잠수 돔 창…). 누르는 곳은 가리지 않는다.
+        const frame = room.frame ? [{ id: '__frame', img: room.frame, x: 0, y: 0, w: W, h: H, cls: 'fg frame' }] : [];
+        return [{ id: '__bg', img: v.bg, x: 0, y: 0, w: W, h: H, bg: true }, ...v.objects, ...frame];
+      };
+      if (!this.walls) {
+        this.walls = {}; this.wallNodes = {};
+        Object.keys(room.views).forEach((vid) => { this.walls[vid] = el('div', 'wall off', this.viewEl); this.wallNodes[vid] = new Map(); });
       }
-      const v = room.views[s.view];
-      // room.frame: 방마다 다른 앞쪽 틀(인형의 집 단면, 서까래, 잠수 돔 창…). 누르는 곳은 가리지 않는다.
-      const frame = room.frame ? [{ id: '__frame', img: room.frame, x: 0, y: 0, w: W, h: H, cls: 'fg frame' }] : [];
-      this.renderObjects(this.viewEl, this.nodes, [{ id: '__bg', img: v.bg, x: 0, y: 0, w: W, h: H, bg: true }, ...v.objects, ...frame]);
+      if (this.renderedView !== s.view) {
+        if (this.renderedView && this.walls[this.renderedView]) this.walls[this.renderedView].classList.add('off');
+        const w = this.walls[s.view];
+        w.classList.remove('off');
+        if (!first) { w.classList.remove('enter'); void w.offsetWidth; w.classList.add('enter'); }
+        this.nodes = this.wallNodes[s.view];
+        this.wallEl = w;
+        this.renderedView = s.view;
+      }
+      this.renderObjects(this.wallEl, this.nodes, wallList(s.view));
+      if (first) { // 다른 벽들도 미리 그려 둔다 (숨긴 채)
+        const cur = this.nodes;
+        Object.keys(room.views).forEach((vid) => { if (vid !== s.view) { this.nodes = this.wallNodes[vid]; this.renderObjects(this.walls[vid], this.nodes, wallList(vid)); } });
+        this.nodes = cur;
+      }
 
       // 확대 화면
       if (s.zoom) {
@@ -591,7 +605,7 @@
       if (this.lensCool) { this.say('돋보기가 쉬는 중이야. 조금 있다가 다시 눌러 봐.'); return; }
       this.lensCool = true; this.btnLens.classList.add('cool');
       setTimeout(() => { this.lensCool = false; this.btnLens.classList.remove('cool'); }, 8000);
-      const layer = this.s.zoom ? this.zoomInner : this.viewEl;
+      const layer = this.s.zoom ? this.zoomInner : (this.wallEl || this.viewEl);
       const sr = this.stage.getBoundingClientRect(), sc = sr.width / W;
       let count = 0;
       layer.querySelectorAll('.clickable, .dial, .piece, .pin-cell, .knob, .mailbox, .turn-btn').forEach((h) => {

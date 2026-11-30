@@ -79,7 +79,7 @@
       if (f.picks.length < 2) { api.say('접는 선을 두 개 골라야 해.'); return; }
       f.folded = [...f.picks].sort((a, b) => a - b); api.sfx('creak');
       if (f.folded[0] === 1 && f.folded[1] === 3 && !f.foldin) { f.foldin = true; api.note('접은 포스터', '가운데를 접어 숨기니 양 끝의 새와 별이 점선으로 이어졌다.'); }
-      api.say(f.foldin ? '가운데가 숨자… 멀리 있던 새와 별이 딱 맞닿았어!' : '가운데를 뒤로 접어 넘겼어. 맞닿은 그림이 영 이상해.', 3200);
+      api.say(f.foldin ? '멀리 있던 새와 별이 딱 맞닿았어!' : '가운데를 뒤로 접어 넘겼어. 맞닿은 그림이 영 이상해.', 3200);
       game.save(); posterWidget(container, api, game);
     };
     box.appendChild(go);
@@ -141,7 +141,7 @@
         const [x, y] = reflect(MARKS.bird, l), [sx, sy] = MARKS.star;
         if (Math.hypot(x - sx, y - sy) < 25) {
           f.mapFolded = true; game.save(); api.sfx('shine');
-          api.say('새가 별 위에 꼭 포개졌어! 탁자와 높은 선반이 맞닿아서… 선반 위 종이 한 장이 손에 잡혀.', 5600);
+          api.say('지도를 접자 방도 바스락 함께 접혔어! 높은 선반이 탁자 바로 옆까지 와서… 종이 한 장을 집었어.', 5600);
           if (!api.has('sheet')) api.give('sheet');
           return;
         }

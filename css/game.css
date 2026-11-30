@@ -538,3 +538,26 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 .gear-plate .r::before { background: #b83a24; } .gear-plate .b::before { background: #2f6aa0; } .gear-plate .g::before { background: #5c8a32; }
 .orrery-count { position: absolute; width: 380px; text-align: center; font-size: 30px; color: #f3e2b4; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6); }
 .orrery svg { position: absolute; inset: 0; pointer-events: none; }
+/* 12장 차 우리기: 이름표·김·찻주전자 칸 */
+.brew-guide { position: absolute; text-align: center; font-size: 26px; color: #f3e2b4; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7); }
+.brew-head { position: absolute; text-align: center; font-family: var(--f-title); font-size: 30px; color: #f6e6bd; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7); }
+.brew .brew-cap { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 4px; white-space: nowrap; font-size: 22px; color: #f3e2b4; background: rgba(30, 18, 10, 0.72); padding: 3px 12px; border-radius: 8px; }
+.brew .brew-cap b { color: #fff3cf; }
+.brew .brew-cap .left { letter-spacing: 3px; color: #8fc4ff; }
+.brew .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.brew .dot.hot { background: #e0553a; box-shadow: 0 0 8px #ff8a5c; } .brew .dot.cold { background: #4a90d9; box-shadow: 0 0 8px #8fc4ff; }
+.brew .brew-src.empty img { opacity: 0.45; filter: grayscale(0.6); }
+.brew .brew-tool.on .brew-cap { background: #f3d98b; color: #2d1a0c; } .brew .brew-tool.on .brew-cap b { color: #2d1a0c; }
+.steam { position: absolute; top: -10px; width: 26px; height: 60px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0)); animation: steam 2.4s ease-in infinite; pointer-events: none; }
+.steam.s0 { left: 40%; } .steam.s1 { left: 52%; animation-delay: 0.8s; } .steam.s2 { left: 64%; animation-delay: 1.6s; }
+@keyframes steam { 0% { transform: translateY(20px) scale(0.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-70px) scale(1.4) translateX(10px); opacity: 0; } }
+.brew-cups { position: absolute; display: flex; justify-content: center; gap: 10px; }
+.brew-cups i { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #f3e2b4; background: rgba(20, 12, 6, 0.6); }
+.brew-cups i.hot { background: #e0553a; } .brew-cups i.cold { background: #4a90d9; }
+.brew-cupcap { position: absolute; text-align: center; font-size: 22px; color: #f3e2b4; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7); }
+.brew-pot.pour img { animation: potPour 0.4s ease; }
+@keyframes potPour { 30% { transform: translateY(6px) rotate(-1.5deg); } }
+.brew::before { content: ''; position: absolute; inset: 0; background: rgba(10, 6, 3, 0.45); }
+.brew-pot { border-radius: 50%; box-shadow: 0 0 0 4px rgba(243, 217, 139, 0.55), 0 0 40px rgba(243, 217, 139, 0.35); overflow: hidden; background: #2a1d12; }
+.brew-pot img { width: 100%; height: 100%; object-fit: cover; }
+.brew-potcap { position: absolute; text-align: center; font-size: 22px; color: #f3d98b; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7); }

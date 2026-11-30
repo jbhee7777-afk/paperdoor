@@ -82,45 +82,62 @@
     box.innerHTML = '';
     const amount = f.pot.reduce((a, p) => a + p.n, 0);
     const temp = amount ? Math.round(f.pot.reduce((a, p) => a + p.n * p.t, 0) / amount) : 0;
-    const btn = (cls, css, label, fn, img) => {
+    const cold = api.has('ladle') ? (f.coldLeft || 0) : 0;
+    const add = (tag, cls, css, html) => { const d = document.createElement(tag); d.className = cls; if (css) d.style.cssText = css; if (html != null) d.innerHTML = html; box.appendChild(d); return d; };
+    const btn = (cls, css, label, fn, img, cap) => {
       const b = document.createElement('button'); b.className = cls; b.style.cssText = css; b.setAttribute('aria-label', label);
       if (img) { const im = document.createElement('img'); im.alt = ''; im.src = game.src(img); b.appendChild(im); } else b.textContent = label;
+      if (cap) { const c = document.createElement('span'); c.className = 'brew-cap'; c.innerHTML = cap; b.appendChild(c); }
       b.onclick = (e) => { e.stopPropagation(); if (!game.busy) fn(); }; box.appendChild(b); return b;
     };
-    // 따르는 도구
-    btn('piece brew-tool' + (f.tool === 'jug' ? ' on' : ''), 'left:150px;top:180px;width:220px;height:220px', '큰 계량 주전자 (3잔)', () => { f.tool = 'jug'; game.save(); brewWidget(container, api, game); }, 'items/jug_big.webp');
-    btn('piece brew-tool' + (f.tool === 'cup' ? ' on' : ''), 'left:180px;top:450px;width:160px;height:160px', '작은 잔 (1잔)', () => { f.tool = 'cup'; game.save(); brewWidget(container, api, game); }, 'items/cup_big.webp');
+    add('div', 'brew-guide', 'left:640px;top:96px;width:760px', '도구를 하나 고르고, 물을 누르면 찻주전자에 부어요');
+    // 왼쪽: 따르는 도구
+    add('div', 'brew-head', 'left:110px;top:150px;width:300px', '따르는 도구');
+    btn('piece brew-tool' + (f.tool === 'jug' ? ' on' : ''), 'left:150px;top:195px;width:220px;height:200px', '큰 계량 주전자 (3잔)', () => { f.tool = 'jug'; api.sfx('tap'); game.save(); brewWidget(container, api, game); }, 'items/jug_big.webp', '큰 계량 주전자 · <b>3잔</b>');
+    btn('piece brew-tool' + (f.tool === 'cup' ? ' on' : ''), 'left:190px;top:440px;width:140px;height:130px', '작은 잔 (1잔)', () => { f.tool = 'cup'; api.sfx('tap'); game.save(); brewWidget(container, api, game); }, 'items/cup_big.webp', '작은 잔 · <b>1잔</b>');
     const pour = (t, name) => {
       const n = f.tool === 'jug' ? 3 : 1;
-      if (t === COLD && (f.coldLeft || 0) < n) { api.say(`국자에 남은 찬물은 ${f.coldLeft || 0}잔뿐이야. ${n}잔을 뜰 수 없어.`); return; }
+      if (t === COLD && cold < n) { api.say(cold ? `국자에 남은 찬물은 ${cold}잔뿐이야. ${n}잔을 뜰 수 없어.` : '국자가 비었어. 동쪽 항아리에서 찬물을 떠 와야 해.'); return; }
       if (amount + n > POT) { api.say(`${f.tool === 'jug' ? '큰 주전자' : '작은 잔'}로 ${name}을 부으면 찻주전자가 넘쳐.`); return; }
-      f.pot.push({ n, t }); api.sfx('water');
+      f.pot.push({ n, t }); api.sfx('water'); api.burst('bubble', 720, 330, 10);
       if (t === COLD) { f.coldLeft -= n; if (f.coldLeft <= 0) { api.take('ladle'); api.say('국자가 비었어.'); } }
       game.save(); brewWidget(container, api, game);
+      const pt = box.querySelector('.brew-pot'); if (pt) { pt.classList.add('pour'); }
       const amt = amount + n;
       if (amt === POT) {
         const tt = Math.round((f.pot.reduce((a, p) => a + p.n * p.t, 0)) / POT);
         if (tt === 80) {
           f.brewed = true; game.busy = true; game.save();
           game.after(900, () => { game.busy = false; api.give('tea'); api.sfx('shine'); api.say('온도계 빨간 줄이 넷째 눈금에 딱! 찻잎이 활짝 피어나며 초록빛 차가 우러났어. 한 잔 따랐어.', 5600); game.s.zoom = null; game.save(); game.render(); });
-        } else if (tt > 80) api.say('찻주전자가 가득 찼어. 온도계를 꽂아 보니… 넷째 눈금보다 위야. 너무 뜨거워서 찻잎이 타 버리겠어. 비우고 다시 해야 해.', 5200);
-        else api.say('찻주전자가 가득 찼어. 온도계를 꽂아 보니… 넷째 눈금보다 아래야. 미지근해서 찻잎이 안 풀려. 비우고 다시 해야 해.', 5200);
+        } else if (tt > 80) api.say('찻주전자가 가득 찼어. 온도계를 꽂아 보니… 넷째 눈금보다 위야. 너무 뜨거워서 찻잎이 타 버리겠어.', 5200);
+        else api.say('찻주전자가 가득 찼어. 온도계를 꽂아 보니… 넷째 눈금보다 아래야. 미지근해서 찻잎이 안 풀려.', 5200);
       }
     };
-    btn('piece brew-src', 'left:1180px;top:170px;width:260px;height:260px', '화로의 끓는 물', () => pour(HOT, '끓는 물'), 'items/kettle_big.webp');
-    btn('piece brew-src', 'left:1180px;top:460px;width:260px;height:260px', '국자의 찬물', () => { if (!api.has('ladle')) { api.say('찬물이 없어. 동쪽 항아리에서 국자로 떠 와야 해.'); return; } pour(COLD, '찬물'); }, 'items/ladle.webp');
-    // 찻주전자와 온도계
-    const pot = document.createElement('div'); pot.className = 'brew-pot'; pot.style.cssText = 'left:520px;top:230px;width:420px;height:420px';
+    // 오른쪽: 물
+    add('div', 'brew-head', 'left:1110px;top:150px;width:300px', '물');
+    const k = btn('piece brew-src hot', 'left:1130px;top:180px;width:240px;height:220px', '화로의 끓는 물', () => pour(HOT, '끓는 물'), 'items/kettle_big.webp', '<i class="dot hot"></i>화로의 <b>끓는 물</b>');
+    for (let i = 0; i < 3; i++) { const st = document.createElement('i'); st.className = 'steam s' + i; k.appendChild(st); }
+    btn('piece brew-src cold' + (cold ? '' : ' empty'), 'left:1160px;top:440px;width:180px;height:150px', '국자의 찬물', () => { if (!api.has('ladle')) { api.say('국자가 비었어. 동쪽 항아리에서 찬물을 떠 와야 해.'); return; } pour(COLD, '찬물'); }, 'items/ladle.webp',
+      `<i class="dot cold"></i>국자의 <b>찬물</b> <span class="left">${'●'.repeat(cold)}${'○'.repeat(Math.max(0, LADLE - cold))}</span>`);
+    // 가운데: 찻주전자 (8잔) — 칸마다 부은 물을 빨강(끓는 물)·파랑(찬물)으로
+    add('div', 'brew-head', 'left:570px;top:150px;width:300px', '찻주전자');
+    const pot = add('div', 'brew-pot', 'left:570px;top:200px;width:300px;height:300px');
     const pim = document.createElement('img'); pim.alt = ''; pim.src = game.src('items/teapot.webp'); pot.appendChild(pim);
-    const lv = document.createElement('div'); lv.className = 'brew-level'; lv.textContent = '●'.repeat(amount) + '○'.repeat(POT - amount); lv.setAttribute('aria-label', `찻주전자 ${amount}잔`); pot.appendChild(lv);
-    box.appendChild(pot);
-    const th = document.createElement('div'); th.className = 'thermo'; th.style.cssText = 'left:990px;top:180px;width:70px;height:480px'; th.setAttribute('aria-label', '온도계');
-    for (let k = 1; k <= 5; k++) { const tick = document.createElement('i'); tick.style.bottom = (k * 16) + '%'; th.appendChild(tick); }
-    const fill = document.createElement('b'); fill.style.height = amount === POT ? (temp / 100) * 80 + '%' : '0'; th.appendChild(fill); // 가득 찼을 때만 잰다
-    th.onclick = (e) => { e.stopPropagation(); api.say(amount === POT ? '찻주전자 물에 꽂은 온도계야.' : '온도계는 찻주전자가 가득 차야 꽂을 수 있어. 끓는 물에 대 보면 맨 위 눈금, 항아리 찬물은 맨 아래 눈금이었어.'); };
-    box.appendChild(th);
-    btn('plain-btn brew-empty', 'left:560px;top:690px;width:340px;height:64px', '찻주전자 비우기', () => { f.pot = []; api.sfx('splash'); game.save(); brewWidget(container, api, game); });
+    add('div', 'brew-potcap', 'left:520px;top:505px;width:400px', '여기에 부어요');
+    const cups = f.pot.flatMap((p) => Array(p.n).fill(p.t === HOT ? 'hot' : 'cold'));
+    const lv = add('div', 'brew-cups', 'left:520px;top:560px;width:400px', '');
+    lv.setAttribute('aria-label', `찻주전자 ${amount}잔`);
+    for (let i = 0; i < POT; i++) { const c = document.createElement('i'); c.className = cups[i] || ''; lv.appendChild(c); }
+    add('div', 'brew-cupcap', 'left:520px;top:598px;width:400px', `찻주전자 <b>${amount}</b> / ${POT}잔`);
+    // 온도계: 가득 찼을 때만 꽂을 수 있다
+    const th = add('div', 'thermo', 'left:955px;top:175px;width:64px;height:400px');
+    th.setAttribute('aria-label', '온도계');
+    for (let n = 1; n <= 5; n++) { const tick = document.createElement('i'); tick.style.bottom = (n * 16) + '%'; th.appendChild(tick); }
+    const fill = document.createElement('b'); fill.style.height = amount === POT ? (temp / 100) * 80 + '%' : '0'; th.appendChild(fill);
+    th.onclick = (e) => { e.stopPropagation(); api.say(amount === POT ? '찻주전자 물에 꽂은 온도계야.' : '온도계는 찻주전자가 가득 차야 꽂을 수 있어.'); };
+    if (amount) btn('plain-btn brew-empty', 'left:600px;top:632px;width:240px;height:52px', '찻주전자 비우기', () => { f.pot = []; api.sfx('splash'); game.save(); brewWidget(container, api, game); });
   }
+
 
   function dalleTalk(api) {
     const f = api.flags;

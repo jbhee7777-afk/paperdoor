@@ -50,7 +50,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html') + '#play-shadow
   // 2. 셀로판 → 대본
   await view('north'); await clickObj('악보대의 대본'); await shot('04a-script'); await back();
   await view('south'); await clickObj('매표소 아래 문');
-  await view('north'); await sel('cellophane'); await clickObj('악보대의 대본'); await shot('04b-script-red'); await back();
+  await view('north'); await clickObj('악보대의 대본'); await sel('cellophane'); await clickObj('낙서투성이 대본'); await shot('04b-script-red'); await back();
   await expect(async () => (await flags()).redLook, '셀로판으로 대본을 못 봄');
 
   // 3. 인형, 사슴

@@ -12,6 +12,12 @@
  */
 (function () {
   const F = (s) => s.flags;
+  // 빨간 셀로판을 대본에 댄다: 빨간 낙서가 종이처럼 밝아져 사라진다
+  const redLook = (api) => {
+    if (api.flags.redLook) { api.say('이미 셀로판을 대고 보는 중이야.'); return; }
+    api.set('redLook'); api.sfx('tap'); api.flash('rgba(220,40,40,.55)', 500);
+    api.say('어? 빨간 낙서가 싹 사라졌어!');
+  };
   const ORDER = ['boat', 'bird', 'deer', 'wolf'];
   const PNAME = { boat: '배', bird: '새', deer: '사슴', wolf: '늑대', rabbit: '토끼', branch: '나뭇가지' };
   const PUPPETS = ['boat', 'bird', 'deer', 'wolf', 'rabbit', 'branch'];
@@ -191,7 +197,7 @@
           {
             id: 'stand', x: 0, y: 0, w: 0, h: 0, img: '', hit: [215, 440, 200, 150], label: '악보대의 대본',
             click: (api) => api.zoom('script'),
-            use: { cellophane: (api) => { api.set('redLook'); api.zoom('script'); } },
+            use: { cellophane: (api) => { api.zoom('script'); redLook(api); } },
           },
           { id: 'benches', x: 0, y: 0, w: 0, h: 0, img: '', hit: [170, 740, 1270, 140], label: '객석 의자', look: '나무 의자 두 개. 아무도 앉아 있지 않아.' },
         ],
@@ -261,6 +267,13 @@
       script: {
         bg: (s) => (F(s).redLook ? 'zoom/script_red.webp' : 'zoom/script.webp'),
         note: ['악보대의 대본', '파란 그림 위로 빨간 크레용 낙서가 잔뜩.'],
+        objects: [
+          {
+            id: 'paper', x: 0, y: 0, w: 0, h: 0, img: '', hit: [140, 110, 1290, 560], label: '낙서투성이 대본',
+            look: (s) => (F(s).redLook ? '빨간 낙서가 안 보이니까 파란 그림만 남았어.' : '낙서 때문에 밑에 뭐가 그려져 있는지 하나도 모르겠어.'),
+            use: { cellophane: (api) => redLook(api) },
+          },
+        ],
       },
       trunk: { bg: 'zoom/trunk.webp', note: ['트렁크 자물쇠', '그림 창 네 칸. 누르면 그림이 바뀐다.'], widget: trunkWidget },
       stage: { bg: 'zoom/backstage.webp', widget: stageWidget },

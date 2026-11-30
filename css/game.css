@@ -580,3 +580,16 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 .light-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 520px 420px at 800px 390px, rgba(255, 250, 225, 0.98), rgba(255, 228, 170, 0.85) 55%, rgba(120, 80, 40, 0.7)); }
 .sheet-paper.lit { border-radius: 4px; background: rgba(255, 248, 225, 0.55); box-shadow: 0 0 60px rgba(255, 240, 200, 0.9); }
 .sheet-paper img.see-through { transform: scaleX(-1); opacity: 0.5; filter: blur(0.6px); }
+/* 15장: 지도를 접으면 방(동쪽 벽)이 접혔다 펴진다 */
+.house-fold { position: absolute; inset: 0; z-index: 80; background: #24180f; perspective: 2400px; pointer-events: none; animation: hf-wrap 3.9s ease both; }
+.house-fold > div { position: absolute; inset: 0; }
+.house-fold img { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; }
+.house-fold img.hf-sheet { width: 116px; height: 116px; animation: hf-take 3.9s linear both; }
+.hf-piece { animation: hf-flip 3.3s ease-in-out 0.35s both; box-shadow: 0 0 40px rgba(0, 0, 0, 0.5); }
+@keyframes hf-wrap { 0% { opacity: 0; } 9%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hf-flip {
+  0% { transform: rotate3d(var(--ax), var(--ay), 0, 0deg); filter: brightness(1); }
+  38%, 62% { transform: rotate3d(var(--ax), var(--ay), 0, 180deg); filter: brightness(0.88); }
+  100% { transform: rotate3d(var(--ax), var(--ay), 0, 0deg); filter: brightness(1); }
+}
+@keyframes hf-take { 0%, 52% { opacity: 1; transform: none; } 60%, 100% { opacity: 0; transform: translateY(40px) scale(0.6); } }

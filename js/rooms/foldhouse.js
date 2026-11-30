@@ -140,9 +140,11 @@
         f.mapTry = k; api.sfx('creak'); game.save(); mapWidget(container, api, game);
         const [x, y] = reflect(MARKS.bird, l), [sx, sy] = MARKS.star;
         if (Math.hypot(x - sx, y - sy) < 25) {
-          f.mapFolded = true; game.save(); api.sfx('shine');
+          f.mapFolded = true; if (!api.has('sheet')) api.give('sheet'); game.save(); api.sfx('shine');
+          houseFold(container, game);
           api.say('지도를 접자 방도 바스락 함께 접혔어! 높은 선반이 탁자 바로 옆까지 와서… 종이 한 장을 집었어.', 5600);
-          if (!api.has('sheet')) api.give('sheet');
+          game.busy = true;
+          game.after(4000, () => { game.busy = false; game.s.zoom = null; });
           return;
         }
         f.mapJam = Date.now() + JAM_MS; game.save();
@@ -150,6 +152,41 @@
       };
       box.appendChild(b);
     });
+  }
+
+  /* ── 지도를 접으면 집(동쪽 벽)도 같이 접힌다: 선반과 탁자의 한가운데 수직선(지도 퍼즐과 같은 규칙)을 축으로 반이 넘어간다 ── */
+  const SHELF = [1410, 200], TABLE = [960, 540];
+  function houseFold(container, game) {
+    const M = [(SHELF[0] + TABLE[0]) / 2, (SHELF[1] + TABLE[1]) / 2];
+    const n = [SHELF[0] - TABLE[0], SHELF[1] - TABLE[1]];
+    const sideOf = ([x, y]) => (x - M[0]) * n[0] + (y - M[1]) * n[1];
+    const clipHalf = (keep) => { // 화면 사각형을 접는 선으로 잘라 한쪽만 남긴 다각형
+      const R = [[0, 0], [1600, 0], [1600, 900], [0, 900]], out = [];
+      R.forEach((a, i) => {
+        const b = R[(i + 1) % 4], sa = sideOf(a) * keep, sb = sideOf(b) * keep;
+        if (sa >= 0) out.push(a);
+        if (sa * sb < 0) { const k = sa / (sa - sb); out.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); }
+      });
+      return 'polygon(' + out.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',') + ')';
+    };
+    const len = Math.hypot(n[0], n[1]), axis = [-n[1] / len, n[0] / len];
+    const wrap = document.createElement('div'); wrap.className = 'house-fold';
+    const layer = (keep, cls) => {
+      const d = document.createElement('div'); d.className = cls; d.style.clipPath = clipHalf(keep);
+      const bg = document.createElement('img'); bg.alt = ''; bg.src = game.src('bg/east.webp'); d.appendChild(bg);
+      const add = (src, x, y, w, h) => { const im = document.createElement('img'); im.alt = ''; im.src = game.src(src); im.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; d.appendChild(im); };
+      add('props/room_map_folded.webp', 426, 503, 850, 187);
+      add('props/mark_star.webp', 1392, 252, 50, 50);
+      return d;
+    };
+    wrap.appendChild(layer(-1, 'hf-base'));
+    const piece = layer(1, 'hf-piece');
+    piece.style.transformOrigin = `${M[0]}px ${M[1]}px`;
+    piece.style.setProperty('--ax', axis[0].toFixed(4)); piece.style.setProperty('--ay', axis[1].toFixed(4));
+    const sh = document.createElement('img'); sh.alt = ''; sh.className = 'hf-sheet'; sh.src = game.src('props/room_shelf_sheet.webp');
+    sh.style.cssText = 'left:1352px;top:142px;width:116px;height:116px'; piece.appendChild(sh);
+    wrap.appendChild(piece);
+    container.appendChild(wrap);
   }
 
   /* ── 앞뒤 종이 (zoom/sheet: 이젤 위 종이 510~1070, 120~640) ── */

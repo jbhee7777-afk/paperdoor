@@ -46,8 +46,10 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html') + '#play-foldho
   await clickObj('접는 선 2로 접기'); await expect(async () => !(await has('sheet')), '미끼 선으로 종이를 얻음'); await shot('05b-map-wrong');
   await clickObj('접는 선 1로 접기'); await expect(async () => !(await has('sheet')), '구겨졌는데 바로 접힘');
   await p.evaluate(() => { window.__game.s.flags.mapJam = 0; }); // 15초 기다리는 대신
-  await clickObj('접는 선 1로 접기'); await p.waitForTimeout(600); await shot('05c-map-right');
-  await expect(async () => await has('sheet'), '수직이등분선으로 접었는데 종이를 못 얻음'); await back();
+  await clickObj('접는 선 1로 접기'); await p.waitForTimeout(1300); await shot('05c-house-fold');
+  await expect(async () => await has('sheet'), '수직이등분선으로 접었는데 종이를 못 얻음');
+  await p.waitForTimeout(3000); await shot('05d-shelf-empty');
+  await expect(async () => !(await p.evaluate(() => window.__game.s.zoom)), '방이 접혔다 펴진 뒤 지도 화면이 안 닫힘');
 
   // 4. 앞뒤 종이
   await view('south'); await clickObj('놋쇠 등잔'); await sel('sheet'); await clickObj('작은 이젤'); await shot('06a-sheet-front');

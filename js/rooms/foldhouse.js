@@ -1,7 +1,7 @@
 /* 15장 「접히는 집」 (3편 마지막 · 어른 난이도) — 되찾을 것: 접힘
  * 종이로 접은 집이 자꾸 펼쳐지려 한다. 종이학 접이와 함께 '접어서 잇는' 세 가지를 풀어 앞면 세계로 돌아간다.
  *  1 접어 맞추기 포스터(MAD fold-in): 긴 포스터의 접는 선 다섯 개 중 ¼·¾ 두 선으로 접어 가운데 ½을 숨기면
- *    양 끝이 맞닿아 '새 ─ 별'이 이어진다. 가운데 크게 그려진 '찻주전자 ─ 배'는 미끼
+ *    양 끝 가장자리가 붙어 끊긴 점선 '새 ─ 별'이 이어진다. 가운데 크게 그려진 '찻주전자 ─ 배'는 미끼
  *  2 지도 접기 지름길: 지도 위 표식 여섯. 접는 선 여섯 개 중 새를 별 위에 정확히 포개는 선 = 두 점의 수직이등분선
  *    (접기 = 대칭). 미끼: 찻주전자↔배를 포개는 선, 가운데를 지나는 세로선, 두 점을 지나는 선… 틀리면 지도가 구겨져 15초
  *  3 앞뒤 종이: 앞면엔 열쇠 왼쪽 절반, 뒷면(뒤집어 본 모습)엔 오른쪽 절반이 좌우 뒤집혀 있다. 등잔이 꺼져 비춰 볼 수 없다.
@@ -42,7 +42,7 @@
     box.innerHTML = '';
     f.picks = f.picks || [];
     const guide = document.createElement('div'); guide.className = 'fold-guide';
-    guide.textContent = f.folded ? (f.foldin ? '멀리 있던 둘이 맞닿았어요' : '접어서 숨긴 부분은 뒤로 넘어갔어요') : `접을 점선 두 개를 고르세요 (${f.picks.length}/2)`;
+    guide.textContent = f.folded ? (f.foldin ? '끊겼던 점선이 하나로 이어졌어요' : '접어서 숨긴 부분은 뒤로 넘어갔어요') : `접을 점선 두 개를 고르세요 (${f.picks.length}/2)`;
     box.appendChild(guide);
     if (f.folded) {
       const [a, b] = f.folded.map((k) => FOLDS[k] * PW);
@@ -79,7 +79,7 @@
       if (f.picks.length < 2) { api.say('접는 선을 두 개 골라야 해.'); return; }
       f.folded = [...f.picks].sort((a, b) => a - b); api.sfx('creak');
       if (f.folded[0] === 1 && f.folded[1] === 3 && !f.foldin) { f.foldin = true; api.note('접은 포스터', '가운데를 접어 숨기니 양 끝의 새와 별이 점선으로 이어졌다.'); }
-      api.say(f.foldin ? '멀리 있던 새와 별이 딱 맞닿았어!' : '가운데를 뒤로 접어 넘겼어. 맞닿은 그림이 영 이상해.', 3200);
+      api.say(f.foldin ? '끊겨 있던 점선이 이어져서 새와 별이 한 줄로 연결됐어!' : '가운데를 뒤로 접어 넘겼어. 점선이 엉뚱하게 끊겨.', 3200);
       game.save(); posterWidget(container, api, game);
     };
     box.appendChild(go);
@@ -106,6 +106,8 @@
     let box = container.querySelector('.map-w');
     if (!box) { box = document.createElement('div'); box.className = 'map-w'; container.appendChild(box); }
     box.innerHTML = '';
+    // 틀린 선은 구겨진 동안만 접힌 채 보이고, 다 펴지면 처음 모습으로 돌아간다
+    if (!f.mapFolded && f.mapTry != null && left(f.mapJam) <= 0) f.mapTry = null;
     const fold = f.mapFolded ? RIGHT : f.mapTry;
     let svg = `<svg viewBox="0 0 1600 900" width="1600" height="900" aria-hidden="true">`;
     LINES.forEach((l, k) => { const [a, b] = clip(l); svg += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${fold === k ? '#8a2a1a' : '#5a4030'}" stroke-width="${fold === k ? 5 : 3}" stroke-dasharray="14 12" opacity="${fold === k ? 0.95 : 0.6}"/>`; });
@@ -149,6 +151,7 @@
         }
         f.mapJam = Date.now() + JAM_MS; game.save();
         api.say('새는 엉뚱한 곳에 닿았어. 지도가 구겨져 버렸어. 한동안 펴야 해.', 4200);
+        game.after(JAM_MS + 100, () => {});
       };
       box.appendChild(b);
     });
@@ -175,7 +178,7 @@
       const d = document.createElement('div'); d.className = cls; d.style.clipPath = clipHalf(keep);
       const bg = document.createElement('img'); bg.alt = ''; bg.src = game.src('bg/east.webp'); d.appendChild(bg);
       const add = (src, x, y, w, h) => { const im = document.createElement('img'); im.alt = ''; im.src = game.src(src); im.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; d.appendChild(im); };
-      add('props/room_map_folded.webp', 426, 503, 850, 187);
+      add('props/room_map.webp', 426, 503, 850, 187);
       add('props/mark_star.webp', 1392, 252, 50, 50);
       return d;
     };
@@ -262,7 +265,7 @@
     }
     if (f.doorOpen) { api.say('접이: “다들 모였어! 이제 마지막 장을 접어 닫자.”', 0, { who: 'crane' }); return; }
     if (api.has('sheet') || f.sheetOn) { api.say('접이: “얇은 종이는 빛에 비추면 속이 다 보여.”', 0, { who: 'crane' }); return; }
-    api.say('접이: “접으면 멀리 있는 것끼리 맞닿아. 종이라면 다 그래.”', 0, { who: 'crane' });
+    api.say('접이: “접으면 멀리 있던 것도 가까이 와. 종이라면 다 그래.”', 0, { who: 'crane' });
   }
 
   Engine.registerRoom({
@@ -366,7 +369,7 @@
       const f = s.flags, h = (i) => s.inv.includes(i);
       if (f.doorOpen) return { key: 'go', steps: ['문이 열렸어요. 다들 모였어요.', '서쪽 종이 문이에요.', '서쪽 종이 문을 누르세요.'] };
       if (!f.talked) return { key: 'talk', steps: ['누가 기다리고 있어요.', '북쪽 횃대의 종이학이에요.', '북쪽 종이학 접이를 누르세요.'] };
-      if (!f.foldin && !f.mapFolded) return { key: 'poster', steps: ['접이 말로는 문을 열 그림이 높은 선반에 있대요. 먼저 북쪽 긴 포스터로 접기를 연습해요.', '가운데를 뒤로 접어 숨기면 양 끝이 맞닿아요. 가운데 큰 그림은 눈속임이에요.', '포스터에서 2번(¼)과 4번(¾) 선을 골라 접으세요. 새와 별이 이어져요.'] };
+      if (!f.foldin && !f.mapFolded) return { key: 'poster', steps: ['접이 말로는 문을 열 그림이 높은 선반에 있대요. 먼저 북쪽 긴 포스터로 접기를 연습해요.', '가운데를 뒤로 접어 숨기면 양 끝 가장자리가 붙어서 끊긴 점선이 이어져요. 가운데 큰 그림은 눈속임이에요.', '포스터에서 2번(¼)과 4번(¾) 선을 골라 접으세요. 새와 별이 이어져요.'] };
       if (!f.mapFolded) return { key: 'map', steps: ['동쪽 지도의 새는 지금 서 있는 탁자, 별은 높은 선반이에요. 새를 별 위에 포개면 선반이 손에 닿아요.', '새를 별 위에 정확히 포개는 접는 선은, 새와 별을 잇는 선의 한가운데를 직각으로 지나요.', '지도에서 1번 선으로 접으세요.'] };
       if (!f.litSeen) return { key: 'light', steps: ['건너온 종이 앞뒤에 열쇠가 반쪽씩 그려져 있어요.', '얇은 종이는 밝은 빛에 비추면 앞뒤가 한꺼번에 보여요. 등잔은 꺼졌지만 환한 곳이 있죠.', '앞뒤 그림 종이를 고른 채 동쪽 종이 창을 누르세요.'] };
       return { key: 'door', steps: ['창에 비춰 본 열쇠 모양이 문을 여는 그림이에요.', '고리가 왼쪽, 이가 오른쪽인 온전한 열쇠예요.', '서쪽 문 그림 판에서 3번째 판을 누르세요.'] };

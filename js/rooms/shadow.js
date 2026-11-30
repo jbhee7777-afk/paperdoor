@@ -58,6 +58,7 @@
   }
 
   /* ── 막 뒤: 인형을 고르고 홈에 세워 그림자를 막에 비춘다 ── */
+  let held = null; // 손에 든 인형 (아직 홈에 안 세움)
   function stageWidget(container, api, game) {
     const f = api.flags, s = game.s;
     let box = container.querySelector('.puppet-stage');
@@ -65,47 +66,58 @@
     if (!box) { box = document.createElement('div'); box.className = 'puppet-stage'; container.appendChild(box); }
     box.innerHTML = '';
     f.scene = f.scene || 0;
-    f.notch = f.notch || 3;
     const owned = PUPPETS.filter((p) => has(s, p));
     if (f.puppet && !owned.includes(f.puppet)) f.puppet = null;
+    if (held && !owned.includes(held)) held = null;
     // 막 위 그림자
     const scr = document.createElement('div'); scr.className = 'stage-screen';
     scr.style.cssText = `left:${SCREEN.x}px;top:${SCREEN.y}px;width:${SCREEN.w}px;height:${SCREEN.h}px`;
-    if (f.puppet) {
+    if (f.puppet && f.notch) {
       const h = SIZE[f.puppet] * mag(f.notch);
       const sh = document.createElement('img'); sh.className = 'stage-shadow'; sh.alt = ''; sh.src = game.src(`props/puppet_${f.puppet}.webp`);
       sh.style.cssText = `width:${h}px;height:${h}px;left:${SCREEN.w / 2 - h / 2}px;top:${SCREEN.h / 2 - h / 2}px;filter:brightness(0) blur(${Math.max(1, 6 - f.notch)}px);opacity:.82`;
       scr.appendChild(sh);
     }
     box.appendChild(scr);
-    // 홈 네 칸 (가까운 1칸이 촛불 쪽, 화면 아래)
-    for (let n = 1; n <= NOTCH; n++) {
-      const y = 640 - (n - 1) * 40, w = 86 - (n - 1) * 10;
-      const b = document.createElement('button'); b.className = 'stage-notch' + (f.notch === n ? ' on' : '');
-      b.style.cssText = `left:${800 - w / 2}px;top:${y - 16}px;width:${w}px;height:32px`;
-      b.setAttribute('aria-label', `홈 ${n}칸`);
-      b.onclick = (e) => { e.stopPropagation(); if (game.busy) return; f.notch = n; api.sfx('tap'); game.save(); stageWidget(container, api, game); };
+    // 촛불(1칸)에서 막(4칸)까지, 원근에 맞춰 점점 작아지는 나무 홈 네 개
+    const SLOT = [null, { y: 640, w: 300 }, { y: 592, w: 256 }, { y: 548, w: 216 }, { y: 508, w: 180 }];
+    const place = (n) => {
+      if (held) { f.puppet = held; held = null; }
+      else if (!f.puppet) { api.say('먼저 왼쪽에서 세울 인형을 골라.'); return; }
+      f.notch = n; api.sfx('clink'); game.save(); stageWidget(container, api, game);
+    };
+    for (let n = NOTCH; n >= 1; n--) {
+      const { y, w } = SLOT[n];
+      const b = document.createElement('button'); b.className = 'stage-notch' + (f.puppet && f.notch === n ? ' on' : '') + (held ? ' ready' : '');
+      b.style.cssText = `left:${800 - w / 2}px;top:${y - 17}px;width:${w}px;height:34px`;
+      b.setAttribute('aria-label', `${n}칸에 세우기`);
+      const tag = document.createElement('span'); tag.className = 'notch-num'; tag.textContent = n; b.appendChild(tag);
+      const tag2 = document.createElement('span'); tag2.className = 'notch-num r'; tag2.textContent = n; b.appendChild(tag2);
+      b.onclick = (e) => { e.stopPropagation(); if (game.busy) return; place(n); };
       box.appendChild(b);
-      if (f.puppet && f.notch === n) {
-        const pim = document.createElement('img'); pim.className = 'stage-puppet'; pim.alt = ''; pim.src = game.src(`props/puppet_${f.puppet}.webp`);
-        const ps = 150 - (n - 1) * 22; pim.style.cssText = `left:${800 - ps / 2}px;top:${y - ps + 6}px;width:${ps}px;height:${ps}px`;
-        box.appendChild(pim);
-      }
     }
-    // 가진 인형
+    // 세운 인형: 홈 위에 꽂혀 선다 (멀수록 작게)
+    if (f.puppet && f.notch) {
+      const { y } = SLOT[f.notch];
+      const pim = document.createElement('img'); pim.className = 'stage-puppet'; pim.alt = ''; pim.src = game.src(`props/puppet_${f.puppet}.webp`);
+      const ps = 132 - (f.notch - 1) * 20; pim.style.cssText = `left:${800 - ps / 2}px;top:${y - ps + 4}px;width:${ps}px;height:${ps}px`;
+      box.appendChild(pim);
+    }
+    // 가진 인형: 누르면 손에 든다 (다시 누르면 내려놓음)
+    const cap = document.createElement('div'); cap.className = 'stage-cap'; cap.textContent = held ? `${PNAME[held]} 인형을 들었어 → 세울 칸을 눌러` : '인형'; box.appendChild(cap);
     owned.forEach((p, k) => {
-      const b = document.createElement('button'); b.className = 'piece stage-pick' + (f.puppet === p ? ' on' : '');
+      const b = document.createElement('button'); b.className = 'piece stage-pick' + (held === p ? ' on' : '') + (f.puppet === p && f.notch && held !== p ? ' placed' : '');
       b.style.cssText = `left:${100 + (k % 2) * 130}px;top:${200 + Math.floor(k / 2) * 140}px;width:120px;height:120px`;
-      b.setAttribute('aria-label', `${PNAME[p]} 인형 세우기`);
+      b.setAttribute('aria-label', `${PNAME[p]} 인형 고르기`);
       const im = document.createElement('img'); im.alt = ''; im.src = game.src(`items/${p}.webp`); b.appendChild(im);
-      b.onclick = (e) => { e.stopPropagation(); if (game.busy) return; f.puppet = p; api.sfx('pick'); game.save(); stageWidget(container, api, game); };
+      b.onclick = (e) => { e.stopPropagation(); if (game.busy) return; held = held === p ? null : p; api.sfx('pick'); stageWidget(container, api, game); };
       box.appendChild(b);
     });
     const play = document.createElement('button'); play.className = 'plain-btn stage-play'; play.textContent = '이 장면 올리기'; play.setAttribute('aria-label', '이 장면 올리기');
     play.style.cssText = 'left:1170px;top:600px;width:280px;height:76px';
     play.onclick = (e) => {
       e.stopPropagation(); if (game.busy) return;
-      if (!f.puppet) { api.say('막 뒤에 아무 인형도 안 세웠어.'); return; }
+      if (!f.puppet || !f.notch) { api.say('막 뒤에 아무 인형도 안 세웠어.'); return; }
       const h = SIZE[f.puppet] * mag(f.notch), want = ORDER[f.scene];
       const fail = (msg) => { f.scene = 0; game.save(); api.sfx('nope'); api.say(msg + ' 객석이 술렁… 공연이 처음으로 돌아갔어.', 4800); stageWidget(container, api, game); };
       if (h > SCREEN.h + 10) return fail('그림자가 막 밖으로 넘쳐 버렸어.');

@@ -37,7 +37,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html') + '#play-shadow
       }
     }
   };
-  const scene = async (puppet, notch) => { await clickObj(`${puppet} 인형 세우기`); await clickObj(`홈 ${notch}칸`); await clickObj('이 장면 올리기'); await p.waitForTimeout(500); };
+  const scene = async (puppet, notch) => { await clickObj(`${puppet} 인형 고르기`); await clickObj(`${notch}칸에 세우기`); await clickObj('이 장면 올리기'); await p.waitForTimeout(500); };
 
   await shot('01-north');
   for (const v of ['east', 'south', 'west']) { await p.click('.nav-right'); await shot('02-' + v); }
@@ -73,7 +73,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html') + '#play-shadow
   await scene('배', 2); await scene('새', 3); await scene('사슴', 2); await shot('07c-three');
   await scene('늑대', 3); await expect(async () => (await flags()).scene === 0, '작은 늑대로 장면이 넘어감');
   await scene('배', 4); await scene('새', 2); await scene('사슴', 3);
-  await clickObj('늑대 인형 세우기'); await clickObj('홈 1칸'); await shot('07d-big-wolf'); await clickObj('이 장면 올리기');
+  await clickObj('늑대 인형 고르기'); await clickObj('1칸에 세우기'); await shot('07d-big-wolf'); await clickObj('이 장면 올리기');
   await p.waitForTimeout(3000);
   await expect(async () => (await flags()).performed, '공연을 못 끝냄');
   await view('north'); await shot('08-nuul-body');

@@ -160,6 +160,35 @@
     box.appendChild(look);
   }
 
+
+  /* ── 휘의 망원경 그림: 두 렌즈가 모은 빛이 같은 점에서 만나야 또렷하다 (숫자는 없음 — 등잔에서 재야 한다) ── */
+  function manualWidget(container, api, game) {
+    let box = container.querySelector('.scope-manual');
+    if (!box) { box = document.createElement('div'); box.className = 'scope-manual'; container.appendChild(box); }
+    const ink = '#3b2614', red = '#a8321e';
+    box.innerHTML = `<svg viewBox="0 0 1600 900" width="1600" height="900" aria-hidden="true">
+      <g fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M455 420 L1125 420" stroke-dasharray="6 10" stroke-width="2"/>
+        <path d="M520 290 Q 540 420 520 550 Q 500 420 520 290 Z" stroke-width="5" fill="rgba(140,180,210,.25)"/>
+        <path d="M1040 372 Q 1050 420 1040 468 Q 1030 420 1040 372 Z" stroke-width="5" fill="rgba(140,180,210,.25)"/>
+        <path d="M455 305 L520 305 L900 420" stroke="${red}" stroke-width="3"/>
+        <path d="M455 535 L520 535 L900 420" stroke="${red}" stroke-width="3"/>
+        <path d="M900 420 L1040 382 L1115 382" stroke="${red}" stroke-width="3"/>
+        <path d="M900 420 L1040 458 L1115 458" stroke="${red}" stroke-width="3"/>
+        <circle cx="900" cy="420" r="8" fill="${red}" stroke="none"/>
+        <path d="M520 600 L900 600 M520 588 L520 612 M900 588 L900 612" stroke-width="3"/>
+        <path d="M900 650 L1040 650 M900 638 L900 662 M1040 638 L1040 662" stroke-width="3"/>
+        <path d="M520 715 L1040 715 M520 700 L520 730 M1040 700 L1040 730" stroke-width="4"/>
+      </g>
+      <g font-family="var(--f-title), serif" fill="${ink}" font-size="28" text-anchor="middle">
+        <text x="520" y="272">큰 렌즈</text><text x="1040" y="352">작은 렌즈</text>
+        <text x="900" y="400" font-size="20" fill="${red}">빛이 만나는 점</text>
+        <text x="710" y="584" font-size="24">큰 렌즈가 빛을 모으는 거리</text>
+        <text x="970" y="690" font-size="20">작은 렌즈가 모으는 거리</text>
+        <text x="780" y="758" font-size="30">= 망원경 통 길이</text>
+      </g></svg>`;
+  }
+
   /* ── 서쪽 문: 별 단추 ── */
   function doorWidget(container, api, game) {
     const f = api.flags;
@@ -199,7 +228,7 @@
       return;
     }
     if (f.doorOpen) { api.say('휘: “별이 다시 켜졌어요. 다음 쪽은… 그림자가 몸을 잃었대요.”', 0, { who: 'whi' }); return; }
-    if (f.bigIn && f.smallIn) { api.say('휘: “망원경이 이렇게 뿌연 건 처음이에요…”', 0, { who: 'whi' }); return; }
+    if (f.bigIn && f.smallIn) { api.say('휘: “망원경 맞추는 법은 그림으로 그려서 별 지도 바구니에 꽂아 뒀는데…”', 0, { who: 'whi' }); return; }
     if (api.has('lensbig') || api.has('lenssmall')) { api.say('휘: “렌즈가 돌아왔군요! 조심히 다뤄 주세요.”', 0, { who: 'whi' }); return; }
     if (f.keyTaken) { api.say('휘: “행성들이 나란히 서던 날이 그리워요.”', 0, { who: 'whi' }); return; }
     api.say('휘: “태엽 열쇠는… 오늘 밤 달 모양 서랍에 넣어 뒀어요.”', 0, { who: 'whi' });
@@ -263,7 +292,7 @@
             },
             wrong: '휘: “부엉… 그건 별이랑 상관없는 것 같아요.”',
           },
-          { id: 'charts', x: 0, y: 0, w: 0, h: 0, img: '', hit: [1240, 530, 180, 260], label: '별 지도 바구니', look: '둘둘 만 별 지도들. 펼쳐 보니 별자리마다 별 몇 개가 하얗게 지워져 있어.' },
+          { id: 'charts', x: 0, y: 0, w: 0, h: 0, img: '', hit: [1240, 530, 180, 260], label: '별 지도 바구니', click: (api) => { api.sfx('tap'); api.say('둘둘 만 별 지도들 사이에 휘가 손으로 그린 망원경 그림이 끼어 있었어.'); api.zoom('manual'); } },
         ],
       },
 
@@ -350,6 +379,7 @@
       orrery: { bg: 'zoom/orrery_top.webp', note: ['행성 모형', '감을 바퀴 수를 정하고 태엽을 풀면 그만큼 돈다. 받침에 새긴 글: 고리 톱니 수 빨강 12 · 파랑 24 · 초록 36, 손잡이 한 바퀴에 톱니 한 개씩.'], widget: orreryWidget },
       focus: { bg: 'zoom/lampdesk.webp', note: ['등잔 아래 렌즈', '렌즈를 종이 위로 올렸다 내렸다 할 수 있다.'], widget: focusWidget },
       scope: { bg: 'zoom/sky.webp', widget: scopeWidget },
+      manual: { bg: 'assets/rooms/greenhouse/zoom/paper.svg', note: ['휘의 망원경 그림', '큰 렌즈와 작은 렌즈가 모은 빛이 한 점에서 만나야 또렷하다. 통 길이 = 큰 렌즈가 빛을 모으는 거리 + 작은 렌즈가 빛을 모으는 거리.'], widget: manualWidget },
       door: { bg: 'zoom/door_panel.webp', note: ['남색 문의 별 단추', '단추 열두 개. 누르면 켜지고, 다시 누르면 꺼진다.'], widget: doorWidget },
     },
 
@@ -367,7 +397,7 @@
       if (!f.magTaken) return { key: 'lenssmall', steps: ['망원경엔 렌즈가 하나 더 필요해요.', '동쪽 책상에 볼록 렌즈가 달린 물건이 있어요.', '동쪽 책상 돋보기를 누르세요.'] };
       if (!(f.focal_big && f.focal_small) && (has('lensbig') || has('lenssmall'))) return { key: 'focal', steps: ['망원경에 끼우기 전에, 렌즈마다 빛을 한 점에 모으는 거리를 재 봐요.', '동쪽 책상 등잔에 렌즈를 대고 종이 위로 올렸다 내렸다 해 봐요.', '렌즈를 고른 채 동쪽 등잔을 누르고, 빛이 바늘 끝처럼 작아지는 높이를 찾으세요. (큰 렌즈 9칸, 작은 렌즈 3칸)'] };
       if (!f.bigIn || !f.smallIn) return { key: 'lensin', steps: ['렌즈를 망원경에 끼워요.', '북쪽 큰 망원경이에요.', '큰 렌즈와 작은 렌즈를 각각 고른 채 망원경을 누르세요.'] };
-      return { key: 'tube', steps: ['망원경 두 렌즈 사이 거리는 두 렌즈의 초점 거리를 더한 만큼이에요. 등잔에서 잰 높이를 떠올려요.', '큰 렌즈 9칸 + 작은 렌즈 3칸.', '망원경 통 길이를 12칸으로 맞추고 들여다보세요.'] };
+      return { key: 'tube', steps: ['북쪽 별 지도 바구니에 휘가 그린 망원경 그림이 있어요. 통 길이를 어떻게 정하는지 그려져 있어요.', '그림대로 두 렌즈가 빛을 모으는 거리를 더해요. 동쪽 등잔에서 잰 높이는 수첩에 적혀 있어요.', '큰 렌즈 9칸 + 작은 렌즈 3칸 = 망원경 통 길이를 12칸으로 맞추고 들여다보세요.'] };
     },
 
     ending: {

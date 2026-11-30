@@ -70,6 +70,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html') + '#play-observ
   for (let i = 0; i < 5; i++) await clickObj('렌즈 높이 (자 눈금) −1');
   await shot('06c-focus-small-3'); await expect(async () => (await flags()).focal_small, '작은 렌즈 초점(3칸)을 못 찾음'); await back();
 
+  await view('north'); await clickObj('별 지도 바구니'); await shot('06d-manual'); await back();
   // 6. 망원경: 렌즈 하나만 → 둘 → 통 길이 5칸
   await view('north'); await sel('lensbig'); await clickObj('큰 망원경'); await clickObj('큰 망원경');
   await expect(async () => !(await zoom()), '렌즈 하나로 망원경이 열림');

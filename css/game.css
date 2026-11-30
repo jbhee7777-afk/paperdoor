@@ -561,3 +561,5 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 .brew-pot { border-radius: 50%; box-shadow: 0 0 0 4px rgba(243, 217, 139, 0.55), 0 0 40px rgba(243, 217, 139, 0.35); overflow: hidden; background: #2a1d12; }
 .brew-pot img { width: 100%; height: 100%; object-fit: cover; }
 .brew-potcap { position: absolute; text-align: center; font-size: 22px; color: #f3d98b; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7); }
+.scope-manual { position: absolute; inset: 0; z-index: 60; pointer-events: none; }
+.scope-manual svg { position: absolute; inset: 0; width: 100%; height: 100%; }

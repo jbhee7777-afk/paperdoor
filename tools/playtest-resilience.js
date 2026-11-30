@@ -30,7 +30,7 @@ const CASES = [
   { room: 'shadow', flags: { talked: true, redLook: true, trunkOpen: true }, inv: [], expectInv: ['wolf'] },
   { room: 'shadow', flags: { talked: true, performed: true }, inv: [], expectFlags: ['doorOpen'] },
   { room: 'foldhouse', flags: { talked: true, foldin: true, mapFolded: true }, inv: [], expectInv: ['sheet'] },
-  { room: 'foldhouse', flags: { talked: true, foldin: true, mapFolded: true, sheetOn: true, doorOpen: true }, inv: [], expectFlags: ['doorOpen'] },
+  { room: 'foldhouse', flags: { talked: true, foldin: true, mapFolded: true, sheetOn: true, litSeen: true, doorOpen: true }, inv: [], expectFlags: ['doorOpen'] },
 ];
 
 (async () => {

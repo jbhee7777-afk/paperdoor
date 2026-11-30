@@ -41,6 +41,9 @@
     if (!box) { box = document.createElement('div'); box.className = 'poster-w'; container.appendChild(box); }
     box.innerHTML = '';
     f.picks = f.picks || [];
+    const guide = document.createElement('div'); guide.className = 'fold-guide';
+    guide.textContent = f.folded ? (f.foldin ? '멀리 있던 둘이 맞닿았어요' : '접어서 숨긴 부분은 뒤로 넘어갔어요') : `접을 점선 두 개를 고르세요 (${f.picks.length}/2)`;
+    box.appendChild(guide);
     if (f.folded) {
       const [a, b] = f.folded.map((k) => FOLDS[k] * PW);
       const wL = a, wR = PW - b, total = wL + wR;
@@ -50,7 +53,7 @@
       part(0, wL, 0); part(b, wR, wL);
       const crease = document.createElement('i'); crease.className = 'poster-crease'; crease.style.left = wL - 2 + 'px'; view.appendChild(crease);
       box.appendChild(view);
-      const un = document.createElement('button'); un.className = 'plain-btn poster-btn'; un.textContent = '펴기'; un.setAttribute('aria-label', '펴기');
+      const un = document.createElement('button'); un.className = 'plain-btn poster-btn'; un.textContent = '다시 펴기'; un.setAttribute('aria-label', '다시 펴기');
       un.style.cssText = 'left:690px;top:676px;width:220px;height:62px';
       un.onclick = (e) => { e.stopPropagation(); f.folded = null; f.picks = []; api.sfx('tap'); game.save(); posterWidget(container, api, game); };
       box.appendChild(un);
@@ -76,7 +79,7 @@
       if (f.picks.length < 2) { api.say('접는 선을 두 개 골라야 해.'); return; }
       f.folded = [...f.picks].sort((a, b) => a - b); api.sfx('creak');
       if (f.folded[0] === 1 && f.folded[1] === 3 && !f.foldin) { f.foldin = true; api.note('접은 포스터', '가운데를 접어 숨기니 양 끝의 새와 별이 점선으로 이어졌다.'); }
-      api.say('가운데를 뒤로 접어 넘겼어.', 2600);
+      api.say(f.foldin ? '가운데가 숨자… 멀리 있던 새와 별이 딱 맞닿았어!' : '가운데를 뒤로 접어 넘겼어. 맞닿은 그림이 영 이상해.', 3200);
       game.save(); posterWidget(container, api, game);
     };
     box.appendChild(go);
@@ -108,6 +111,10 @@
     LINES.forEach((l, k) => { const [a, b] = clip(l); svg += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${fold === k ? '#8a2a1a' : '#5a4030'}" stroke-width="${fold === k ? 5 : 3}" stroke-dasharray="14 12" opacity="${fold === k ? 0.95 : 0.6}"/>`; });
     svg += '</svg>';
     box.insertAdjacentHTML('afterbegin', svg);
+    [['bird', '여기 (지도 탁자)'], ['star', '높은 선반']].forEach(([n, txt]) => {
+      const [x, y] = MARKS[n]; const t = document.createElement('div'); t.className = 'map-tag'; t.textContent = txt;
+      t.style.cssText = `left:${x - 110}px;top:${y + 50}px;width:220px`; box.appendChild(t);
+    });
     Object.entries(MARKS).forEach(([n, [x, y]]) => {
       const im = document.createElement('img'); im.className = 'map-mark'; im.alt = ''; im.src = game.src(`props/mark_${n}.webp`);
       im.style.cssText = `left:${x - 55}px;top:${y - 55}px;width:110px;height:110px`; box.appendChild(im);
@@ -134,7 +141,7 @@
         const [x, y] = reflect(MARKS.bird, l), [sx, sy] = MARKS.star;
         if (Math.hypot(x - sx, y - sy) < 25) {
           f.mapFolded = true; game.save(); api.sfx('shine');
-          api.say('새가 별 위에 꼭 포개졌어! 두 곳이 맞닿은 틈으로 손을 넣으니… 건너편 선반의 종이 한 장이 잡혀.', 5600);
+          api.say('새가 별 위에 꼭 포개졌어! 탁자와 높은 선반이 맞닿아서… 선반 위 종이 한 장이 손에 잡혀.', 5600);
           if (!api.has('sheet')) api.give('sheet');
           return;
         }
@@ -161,6 +168,21 @@
     b.style.cssText = 'left:120px;top:690px;width:300px;height:66px';
     b.onclick = (e) => { e.stopPropagation(); f.sheetBack = !f.sheetBack; api.sfx('creak'); game.save(); sheetWidget(container, api, game); };
     box.appendChild(b);
+  }
+
+  /* ── 창에 비춘 종이: 앞면 그림 + 비쳐 보이는 뒷면 그림(좌우가 다시 뒤집혀 보임) ── */
+  function lightWidget(container, api, game) {
+    let box = container.querySelector('.sheet-w');
+    if (!box) { box = document.createElement('div'); box.className = 'sheet-w'; container.appendChild(box); }
+    box.innerHTML = '';
+    const glow = document.createElement('div'); glow.className = 'light-glow'; box.appendChild(glow);
+    const pap = document.createElement('div'); pap.className = 'sheet-paper lit';
+    pap.style.cssText = 'left:522px;top:132px;width:556px;height:516px';
+    const front = document.createElement('img'); front.alt = ''; front.src = game.src('props/sheet_front.webp');
+    front.style.cssText = 'left:68px;top:48px;width:420px;height:420px'; pap.appendChild(front);
+    const back = document.createElement('img'); back.alt = ''; back.className = 'see-through'; back.src = game.src('props/sheet_back.webp');
+    back.style.cssText = 'left:68px;top:48px;width:420px;height:420px'; pap.appendChild(back);
+    box.appendChild(pap);
   }
 
   /* ── 서쪽 문 그림 판 (zoom/door) ── */
@@ -198,10 +220,11 @@
     if (!f.talked) {
       f.talked = true; api.lock(5400);
       api.say('접이: “왔구나! 나 기억하지? 종이학 접이야. 큰일이야, 이 집이 자꾸 펼쳐지려고 해. 접힘이 사라졌거든.”', 5400, { who: 'crane' });
-      api.after(5400, () => api.say('접이: “서쪽 문 너머가 앞면 세계야. 떨어진 곳들을 접어서 이어야 돌아갈 수 있어.”', 5600, { who: 'crane', note: '접이의 말' }));
+      api.after(5400, () => api.say('접이: “서쪽 문 너머가 앞면 세계야. 문을 열 열쇠 그림은 동쪽 높은 선반 위 종이에 있는데… 너무 멀어서 아무도 못 닿아.”', 6200, { who: 'crane', note: '접이의 말' }));
       return;
     }
     if (f.doorOpen) { api.say('접이: “다들 모였어! 이제 마지막 장을 접어 닫자.”', 0, { who: 'crane' }); return; }
+    if (api.has('sheet') || f.sheetOn) { api.say('접이: “얇은 종이는 빛에 비추면 속이 다 보여.”', 0, { who: 'crane' }); return; }
     api.say('접이: “접으면 멀리 있는 것끼리 맞닿아. 종이라면 다 그래.”', 0, { who: 'crane' });
   }
 
@@ -221,7 +244,7 @@
 
     repair(s, fix) {
       const f = s.flags;
-      if (f.mapFolded && !s.inv.includes('sheet') && !f.sheetOn) fix.give('sheet');
+      if (f.mapFolded && !f.doorOpen && !s.inv.includes('sheet')) fix.give('sheet');
     },
 
     items: {
@@ -256,9 +279,11 @@
         objects: [
           { id: 'roomMap', img: (s) => (F(s).mapFolded ? 'props/room_map_folded.webp' : 'props/room_map.webp'), x: 426, y: 503, w: 850, h: 187 },
           { id: 'shelfSheet', img: 'props/room_shelf_sheet.webp', x: 1352, y: 142, w: 116, h: 116, show: (s) => !F(s).mapFolded },
+          { id: 'shelfStar', img: 'props/mark_star.webp', x: 1392, y: 252, w: 50, h: 50, cls: 'paper-tag' },
           { id: 'map', x: 0, y: 0, w: 0, h: 0, img: '', hit: [380, 495, 900, 200], label: '탁자 위 지도', click: (api) => api.zoom('map') },
-          { id: 'shelf', x: 0, y: 0, w: 0, h: 0, img: '', hit: [1250, 225, 260, 100], label: '높은 선반', click: (api) => api.say(api.flags.mapFolded ? '선반이 비었어.' : '방 건너편 높은 선반에 종이 한 장이 얹혀 있어. 너무 멀고 높아서 닿지 않아.') },
-          { id: 'window', x: 0, y: 0, w: 0, h: 0, img: '', hit: [80, 150, 260, 320], label: '종이 창', look: '창밖이 새벽빛으로 물들어.' },
+          { id: 'shelf', x: 0, y: 0, w: 0, h: 0, img: '', hit: [1250, 225, 260, 100], label: '높은 선반', click: (api) => api.say(api.flags.mapFolded ? '선반이 비었어. 별 표시만 남았어.' : '별 표시가 붙은 높은 선반. 위에 종이 한 장이 있는데 너무 멀고 높아서 안 닿아.') },
+          { id: 'window', x: 0, y: 0, w: 0, h: 0, img: '', hit: [80, 150, 260, 320], label: '종이 창', look: '창밖이 새벽빛으로 환해.',
+            use: { sheet: (api) => { api.set('litSeen'); api.sfx('shine'); api.zoom('light'); } } },
         ],
       },
 
@@ -271,9 +296,9 @@
           {
             id: 'easel', x: 0, y: 0, w: 0, h: 0, img: '', hit: [860, 330, 200, 250], label: '작은 이젤',
             click: (api) => (api.flags.sheetOn ? api.zoom('sheet') : api.say('빈 이젤이야.')),
-            use: { sheet: (api) => { api.take('sheet'); api.set('sheetOn'); api.sfx('pick'); api.zoom('sheet'); } },
+            use: { sheet: (api) => { api.set('sheetOn'); api.sfx('pick'); api.zoom('sheet'); } },
           },
-          { id: 'lamp', x: 0, y: 0, w: 0, h: 0, img: '', hit: [505, 340, 150, 235], label: '놋쇠 등잔', click: (api) => api.say('기름이 바닥났어. 불이 켜지지 않아.') },
+          { id: 'lamp', x: 0, y: 0, w: 0, h: 0, img: '', hit: [505, 340, 150, 235], label: '놋쇠 등잔', click: (api) => api.say('기름이 바닥났어. 불이 안 켜져.') },
           { id: 'birds', x: 0, y: 0, w: 0, h: 0, img: '', hit: [520, 230, 570, 130], label: '종이새 줄', look: '줄에 매단 종이새들이 바스락 흔들려.' },
         ],
       },
@@ -294,8 +319,9 @@
 
     zooms: {
       poster: { bg: 'zoom/poster.webp', note: ['긴 포스터', '세로 점선 다섯 줄. 두 줄을 골라 접을 수 있다.'], widget: posterWidget },
-      map: { bg: 'zoom/map.webp', note: ['탁자 위 지도', '표식 여섯 곳과 접는 선 여섯 줄.'], widget: mapWidget },
+      map: { bg: 'zoom/map.webp', note: ['탁자 위 지도', '이 집의 지도. 새 = 지금 있는 탁자, 별 = 높은 선반. 번호를 누르면 그 선으로 접힌다.'], widget: mapWidget },
       sheet: { bg: 'zoom/sheet.webp', widget: sheetWidget },
+      light: { bg: 'bg/east.webp', note: ['창에 비춘 종이', '빛에 비추니 앞면 그림과 뒷면 그림이 한꺼번에 보인다.'], widget: lightWidget },
       door: { bg: 'zoom/door.webp', note: ['종이 문의 그림 판', '열쇠 그림 여섯 장.'], widget: doorWidget },
     },
 
@@ -303,11 +329,10 @@
       const f = s.flags, h = (i) => s.inv.includes(i);
       if (f.doorOpen) return { key: 'go', steps: ['문이 열렸어요. 다들 모였어요.', '서쪽 종이 문이에요.', '서쪽 종이 문을 누르세요.'] };
       if (!f.talked) return { key: 'talk', steps: ['누가 기다리고 있어요.', '북쪽 횃대의 종이학이에요.', '북쪽 종이학 접이를 누르세요.'] };
-      if (!f.foldin && !f.mapFolded) return { key: 'poster', steps: ['북쪽 긴 포스터의 양 끝 그림을 보세요. 점선이 가장자리에서 끊겨요.', '가운데를 뒤로 접어 숨기면 양 끝이 맞닿아요. 가운데 큰 그림은 눈속임이에요.', '포스터에서 2번(¼)과 4번(¾) 선을 골라 접으세요. 새와 별이 이어져요.'] };
-      if (!f.mapFolded) return { key: 'map', steps: ['동쪽 지도에서 새와 별을 맞닿게 접어요. 접으면 한쪽이 거울처럼 넘어가요.', '새를 별 위에 정확히 포개는 접는 선은, 새와 별을 잇는 선의 한가운데를 직각으로 지나요.', '지도에서 1번 선으로 접으세요.'] };
-      if (!f.sheetOn) return { key: 'sheet', steps: ['건너온 종이에 앞뒤로 그림이 있어요.', '남쪽 이젤에 세워 놓고 보면 편해요.', '앞뒤 그림 종이를 고른 채 남쪽 이젤을 누르세요.'] };
-      if (h('sheet') || f.sheetOn) return { key: 'door', steps: ['종이를 빛에 비춰 보면 앞뒤 그림이 겹쳐 보이죠. 등잔이 꺼졌으니 머릿속으로 겹쳐요.', '앞에서 비춰 보면 뒷면 그림은 좌우가 다시 뒤집혀 보여요. 그래서 오른쪽 절반이 제자리로 가요.', '서쪽 문 그림 판에서 온전한 열쇠(고리가 왼쪽, 이가 오른쪽, 3번째)를 누르세요.'] };
-      return { key: 'door', steps: ['서쪽 문을 보세요.', '', ''] };
+      if (!f.foldin && !f.mapFolded) return { key: 'poster', steps: ['접이 말로는 문을 열 그림이 높은 선반에 있대요. 먼저 북쪽 긴 포스터로 접기를 연습해요.', '가운데를 뒤로 접어 숨기면 양 끝이 맞닿아요. 가운데 큰 그림은 눈속임이에요.', '포스터에서 2번(¼)과 4번(¾) 선을 골라 접으세요. 새와 별이 이어져요.'] };
+      if (!f.mapFolded) return { key: 'map', steps: ['동쪽 지도의 새는 지금 서 있는 탁자, 별은 높은 선반이에요. 새를 별 위에 포개면 선반이 손에 닿아요.', '새를 별 위에 정확히 포개는 접는 선은, 새와 별을 잇는 선의 한가운데를 직각으로 지나요.', '지도에서 1번 선으로 접으세요.'] };
+      if (!f.litSeen) return { key: 'light', steps: ['건너온 종이 앞뒤에 열쇠가 반쪽씩 그려져 있어요.', '얇은 종이는 밝은 빛에 비추면 앞뒤가 한꺼번에 보여요. 등잔은 꺼졌지만 환한 곳이 있죠.', '앞뒤 그림 종이를 고른 채 동쪽 종이 창을 누르세요.'] };
+      return { key: 'door', steps: ['창에 비춰 본 열쇠 모양이 문을 여는 그림이에요.', '고리가 왼쪽, 이가 오른쪽인 온전한 열쇠예요.', '서쪽 문 그림 판에서 3번째 판을 누르세요.'] };
     },
 
     ending: {

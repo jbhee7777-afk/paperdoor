@@ -38,7 +38,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html') + '#play-foldho
   await clickObj('긴 포스터'); await shot('04a-poster');
   await clickObj('접는 선 3'); await clickObj('접는 선 5'); await clickObj('두 선으로 접기');
   await expect(async () => !(await flags()).foldin, '틀린 선으로 접었는데 포스터가 풀림'); await shot('04b-poster-wrong');
-  await clickObj('펴기'); await clickObj('접는 선 2'); await clickObj('접는 선 4'); await clickObj('두 선으로 접기');
+  await clickObj('다시 펴기'); await clickObj('접는 선 2'); await clickObj('접는 선 4'); await clickObj('두 선으로 접기');
   await expect(async () => (await flags()).foldin, '¼·¾로 접었는데 안 풀림'); await shot('04c-poster-right'); await back();
 
   // 3. 지도: 미끼(2번) → 구겨짐 → 1번
@@ -52,6 +52,9 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html') + '#play-foldho
   // 4. 앞뒤 종이
   await view('south'); await clickObj('놋쇠 등잔'); await sel('sheet'); await clickObj('작은 이젤'); await shot('06a-sheet-front');
   await clickObj('종이 뒤집기'); await shot('06b-sheet-back'); await back();
+  await expect(async () => await has('sheet'), '이젤에 세웠더니 종이가 사라짐');
+  await view('east'); await sel('sheet'); await clickObj('종이 창'); await shot('06c-light');
+  await expect(async () => (await flags()).litSeen, '창에 비춰 보기가 안 됨'); await back();
   await p.evaluate(() => window.__game.openHint()); await shot('07-hint'); await p.keyboard.press('Escape');
 
   // 5. 문: 뒷면 그대로(틀림) → 온전한 열쇠

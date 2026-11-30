@@ -28,6 +28,9 @@
   const tipsSeen = new Set(store.get('btk.tips') || []);
   Engine.resetTips = () => { tipsSeen.clear(); store.set('btk.tips', []); };
   const sfx = (n) => window.Sfx && window.Sfx.play(n);
+  // 그림 주소에도 index.html의 ?v= 값을 붙인다: 같은 파일명의 그림을 고쳐도 브라우저가 예전 그림을 쓰지 않게
+  const ASSET_V = ((document.currentScript && document.currentScript.src.match(/[?&]v=([\w.-]+)/)) || [])[1];
+  const ver = (u) => (ASSET_V && u && !/^(data:|https?:)/.test(u) && !u.includes('?') ? u + '?v=' + ASSET_V : u);
 
   // 받침 유무로 조사 고르기: josa('실타래', '은', '는')
   const josa = (word, a, b) => { const c = word.charCodeAt(word.length - 1); if (c < 0xac00 || c > 0xd7a3) return word + b; return word + ((c - 0xac00) % 28 ? a : b); };
@@ -75,9 +78,8 @@
     /* ── 경로 ── */
     src(name) {
       if (!name) return '';
-      if (/^(assets|https?:|data:)/.test(name)) return name; // 이미 전체 경로
-      if (name.includes('/') && name.includes('.') && name.split('/')[0] === 'assets') return name;
-      return this.room.assets + name + (name.includes('.') ? '' : '.svg');
+      if (/^(assets|https?:|data:)/.test(name)) return ver(name); // 이미 전체 경로
+      return ver(this.room.assets + name + (name.includes('.') ? '' : '.svg'));
     }
 
     /* ── DOM 뼈대 ── */

@@ -308,6 +308,7 @@
           this.zoomEl.dataset.id = s.zoom; this.zoomEl.hidden = false;
           this.zoomEl.classList.remove('enter'); void this.zoomEl.offsetWidth; this.zoomEl.classList.add('enter');
           if (z.note) { const n = typeof z.note === 'function' ? z.note(s) : z.note; if (n) this.note(n[0], n[1]); }
+          if (z.text) { clearTimeout(this.subT); this.sub.classList.remove('show'); }
           this.tip('zoom', '자세히 보는 중이야. 아래 화살표를 누르면 방으로 돌아가.');
         }
         const bg = typeof z.bg === 'function' ? z.bg(s) : z.bg;
@@ -318,7 +319,7 @@
           t.innerHTML = typeof z.text === 'function' ? z.text(s) : z.text;
         }
         if (z.widget) z.widget(this.zoomInner, this.api, this);
-        this.zoomDim.style.opacity = lit ? (z.dimLit ?? 0) : (z.dim ?? 0.38);
+        this.zoomDim.style.opacity = lit ? (z.dimLit ?? 0) : (z.dim ?? (z.text ? 0 : 0.38));
       } else if (!this.zoomEl.hidden) {
         this.zoomEl.hidden = true; this.zoomEl.dataset.id = '';
         if (this.pendingTip) { const [k, x] = this.pendingTip; this.pendingTip = null; this.tip(k, x); }
@@ -599,6 +600,7 @@
       this.tipEl.innerHTML = '';
       const p = el('p', '', this.tipEl); p.textContent = text;
       const s2 = el('span', 'tip-close', this.tipEl); s2.textContent = '알겠어';
+      this.tipEl.classList.toggle('side', !!this.s.zoom);
       this.tipEl.hidden = false;
       this.tipT = setTimeout(() => { this.tipEl.hidden = true; }, 11000 * (Engine.settings.slowText ? 1.5 : 1));
     }

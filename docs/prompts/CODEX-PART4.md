@@ -10,7 +10,7 @@
    - `[SHEET]` = `on a fully transparent background (if transparency is impossible: plain flat pure white background with nothing else), objects far apart and not touching, same art style as the reference (ink line, cross-hatching, watercolor).`
    - `[TAIL]` = `Landscape. Keep important objects away from the top and bottom edges. No people, no text, no letters, no numbers.`
 3. **참고 그림(화풍 맞추기)**
-   - 각 장의 `-01-` 그림: `assets/rooms/bindery/bg/north.webp`(3편 화풍)을 참고 이미지로 넣는다.
+   - 각 장의 `-01-` 그림: 3편 화풍 그림 `ref/style-part4.png`(저장소에서는 `docs/prompts/ref/style-part4.png`, 원본 `assets/rooms/bindery/bg/north.webp`)을 참고 이미지로 넣는다. 저장소가 없으면 함께 첨부된 그 그림을 쓴다. `style-part4-more.png`는 3편 다른 방 네 장 모음(색감 참고).
    - 그 장의 나머지 그림: 같은 장의 `-01-` 그림을 참고 이미지로 넣는다 (예: 16장은 `16-01-north.png`).
 4. **편집 그림**(`[입력 그림: …]`이 붙은 것)은 그 입력 그림을 넣고 '그대로 두고 일부만 바꾸기' 편집을 한다. 구도·물건 위치가 입력과 똑같아야 한다.
 5. 크기: 배경·확대 그림은 **가로 16:9에 가깝게**(1536x1024 이상). 게임에서 1600x900으로 자르므로 중요한 물건은 위아래 가장자리에서 떨어뜨린다. 캐릭터·소품 시트는 투명 배경 PNG.

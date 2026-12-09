@@ -33,6 +33,8 @@ const CASES = [
   { room: 'foldhouse', flags: { talked: true, foldin: true, mapFolded: true, sheetOn: true, litSeen: true, doorOpen: true }, inv: [], expectFlags: ['doorOpen'] },
   { room: 'scaleshop', flags: { talked: true, weightGot: true, boxFull: true, coinsDone: true, safeOpen: true, crownsTaken: true, realPicked: true, doorOpen: true, lifted: true }, inv: [], expectInv: ['clockweight'] },
   { room: 'scaleshop', flags: { talked: true, weightGot: true, boxFull: true, coinsDone: true }, inv: [], expectInv: ['silverbox'] },
+  { room: 'sungarden', flags: { talked: true, drained: true, pointerGot: true, pointerIn: true, time4: true, bobGot: true, bloomed: true, pendulum: true }, inv: [], expectInv: ['pendulum'] },
+  { room: 'sungarden', flags: { talked: true, drained: true, pointerGot: true, pointerIn: true, time4: true, bobGot: true, bloomed: true }, inv: [], expectInv: ['bob', 'cord'] },
   { room: 'soundshop', flags: { talked: true, box7: true, bigTaken: true, phoneDone: true }, inv: [], expectInv: ['bellMid', 'bellBig', 'bellSmall'] },
   { room: 'soundshop', flags: { talked: true, box7: true, bigTaken: true, phoneDone: true, smallW: 8, tuned: true, hang: ['bellMid', 'bellSmall', 'bellBig'], doorOpen: true }, inv: [], expectFlags: ['doorOpen'] },
 ];

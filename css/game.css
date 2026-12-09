@@ -646,3 +646,22 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 .ss-pour { stroke-dasharray: 200; animation: ssPour 1.4s linear forwards; }
 @keyframes ssPour { from { stroke-dashoffset: 200; } to { stroke-dashoffset: 0; } }
 .ss-jugs .ss-btn { font-size: 19px; padding: 0 6px; }
+
+/* ── 18장 해시계 정원 ── */
+.ng-pond, .ng-dial, .ng-fount, .ng-hg, .ng-swing, .ng-journal { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.ng-pond > *, .ng-dial > *, .ng-fount > *, .ng-hg > *, .ng-swing > *, .ng-journal > * { pointer-events: auto; }
+.ng-hot { position: absolute; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.ng-sw { position: absolute; transform-origin: 50% 0; animation: ng-swing 1s ease-in-out infinite alternate; transform: rotate(-16deg); pointer-events: none !important; }
+.ng-sw svg { position: absolute; inset: 0; overflow: visible; }
+@keyframes ng-swing { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+.ng-can { position: absolute; left: 770px; top: 330px; width: 60px; height: 100px; display: none; pointer-events: none !important; }
+.ng-can span { position: absolute; top: 0; width: 4px; height: 26px; border-radius: 3px; background: #9fd6f5; opacity: 0.85; animation: ng-drop 0.5s linear infinite; }
+.ng-can span:nth-child(1) { left: 14px; } .ng-can span:nth-child(2) { left: 28px; animation-delay: 0.17s; } .ng-can span:nth-child(3) { left: 42px; animation-delay: 0.33s; }
+@keyframes ng-drop { from { transform: translateY(0); opacity: 0.9; } to { transform: translateY(80px); opacity: 0; } }
+.ng-page { position: absolute; color: #4a3220; font-size: 23px; line-height: 1.42; pointer-events: none !important; }
+.ng-page b { display: block; font-size: 27px; margin: 0 0 4px; color: #3a2414; }
+.ng-page small { display: block; font-size: 19px; margin-bottom: 10px; color: #6a4a30; }
+.ng-page p { margin: 0 0 8px; }
+.ng-page i { font-style: normal; font-size: 19px; color: #7a4a30; }
+.ng-page u { text-decoration: none; border-bottom: 3px solid #c0605a; }
+.ng-pond .ss-cap, .ng-dial .ss-cap, .ng-fount .ss-cap, .ng-hg .ss-cap, .ng-swing .ss-cap { pointer-events: none !important; }

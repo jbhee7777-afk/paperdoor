@@ -599,9 +599,9 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 .ss-pend > svg, .ss-ledger > svg, .ss-relief > svg, .ss-cat > svg, .ss-wall > svg { position: absolute; left: 0; top: 0; pointer-events: none; }
 .ss-pend img, .ss-vise img, .ss-cat img, .ss-wall img { position: absolute; pointer-events: none; }
 .ss-btn { position: absolute; pointer-events: auto; font-size: 24px; padding: 0 10px; }
-.ss-cap { position: absolute; text-align: center; padding: 4px 0; border-radius: 18px; background: rgba(30, 18, 8, 0.62); font-family: var(--f-title); font-size: 26px; color: #fff1cf; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8), 0 0 10px rgba(0, 0, 0, 0.6); pointer-events: none; }
+.ss-cap { position: absolute; text-align: center; padding: 4px 0; border-radius: 18px; background: rgba(24, 14, 6, 0.8); font-family: var(--f-title); font-size: 26px; color: #fff1cf; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8), 0 0 10px rgba(0, 0, 0, 0.6); pointer-events: none; }
 .ss-tick { position: absolute; border: 0; background: none; padding: 0; cursor: var(--cursor); pointer-events: auto; text-align: right; }
-.ss-tick span { display: inline-block; min-width: 40px; margin-right: 4px; padding: 2px 6px; border-radius: 12px; font-family: var(--f-title); font-size: 24px; color: #fff1cf; background: rgba(40, 24, 10, 0.55); text-shadow: 0 1px 0 #000; }
+.ss-tick span { display: inline-block; min-width: 40px; margin-right: 4px; padding: 2px 6px; border-radius: 12px; font-family: var(--f-title); font-size: 26px; color: #fff6dc; background: rgba(30, 16, 6, 0.85); text-shadow: 0 1px 0 #000; }
 .ss-tick:hover span { background: rgba(120, 70, 20, 0.8); }
 .ss-tick.on span { background: #f3d98b; color: #3a200c; text-shadow: none; box-shadow: 0 0 12px rgba(255, 220, 140, 0.8); }
 .ss-swing { transform-box: view-box; }
@@ -611,7 +611,7 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 @keyframes ssSwingBig { 0% { transform: rotate(-4deg); } 100% { transform: rotate(16deg); } }
 @keyframes ssSwingMid { 0% { transform: rotate(-12deg); } 100% { transform: rotate(12deg); } }
 @keyframes ssSwingTiny { 0% { transform: rotate(-0.8deg); } 100% { transform: rotate(0.8deg); } }
-.ss-hand { position: absolute; font-family: var(--f-title); font-size: 28px; color: #4a2c18; text-align: left; pointer-events: none; }
+.ss-hand { position: absolute; font-family: var(--f-title); font-size: 30px; font-weight: 700; color: #241005; text-shadow: 0 0 6px rgba(255, 244, 214, 0.95), 0 0 2px rgba(255, 244, 214, 0.9); text-align: left; pointer-events: none; }
 .ss-wavecard { position: absolute; border-radius: 10px; background: linear-gradient(#f6ead0, #ead7ac); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), inset 0 0 30px rgba(140, 100, 50, 0.35); pointer-events: none; }
 .ss-wavecard svg { position: absolute; left: 0; top: -14px; }
 .ss-wavecard p { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--f-title); font-size: 26px; color: #4a2c18; }
@@ -623,7 +623,7 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 .ss-arm { transform-box: view-box; animation: ssArm ease-in-out infinite alternate; }
 @keyframes ssArm { 0% { transform: rotate(-20deg); } 100% { transform: rotate(20deg); } }
 .ss-hook { position: absolute; border: 0; background: none; padding: 0; cursor: var(--cursor); pointer-events: auto; }
-.ss-hook span { position: absolute; right: -6px; top: -6px; width: 36px; height: 36px; line-height: 36px; border-radius: 50%; font-family: var(--f-title); font-size: 22px; color: #fff1cf; background: rgba(40, 24, 10, 0.65); }
+.ss-hook span { position: absolute; right: -6px; top: -6px; width: 36px; height: 36px; line-height: 36px; border-radius: 50%; font-family: var(--f-title); font-size: 24px; color: #fff6dc; background: rgba(30, 16, 6, 0.88); box-shadow: 0 0 0 2px rgba(255, 230, 170, 0.6); }
 .ss-hook.on span { background: #f3d98b; color: #3a200c; }
 /* 17장 너구리 저울 상점: 금화 접시저울, 대저울, 금고 다이얼, 넘친 물, 물통 */
 .ss-bal, .ss-sy, .ss-safe, .ss-tank, .ss-jugs { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
@@ -665,3 +665,18 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 .ng-page i { font-style: normal; font-size: 19px; color: #7a4a30; }
 .ng-page u { text-decoration: none; border-bottom: 3px solid #c0605a; }
 .ng-pond .ss-cap, .ng-dial .ss-cap, .ng-fount .ss-cap, .ng-hg .ss-cap, .ng-swing .ss-cap { pointer-events: none !important; }
+
+/* ── 19장 색유리 공방 ── */
+.ng-gdial, .ng-pal, .ng-scr, .ng-post, .ng-rail { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.ng-gdial > *, .ng-pal > *, .ng-scr > *, .ng-post > *, .ng-rail > * { pointer-events: auto; }
+.ng-gdial .ss-cap, .ng-pal .ss-cap, .ng-scr .ss-cap, .ng-post .ss-cap, .ng-rail .ss-cap { pointer-events: none !important; }
+.gw-chip { display: flex; align-items: center; gap: 6px; width: 100%; height: 100%; padding: 4px 8px; box-sizing: border-box; border-radius: 12px; background: rgba(40, 34, 28, 0.62); color: #fff6e0; font-size: 21px; }
+.gw-chip svg { flex: none; }
+.gw-chip b { font-weight: 700; }
+.gw-dark { position: absolute; left: 0; top: 0; width: 1600px; height: 740px; background: rgba(10, 10, 16, 0.62); pointer-events: none !important; }
+.gw-spot { position: absolute; width: 380px; height: 380px; border-radius: 50%; mix-blend-mode: screen; pointer-events: none !important; }
+.gw-piece { position: absolute; width: 70px; height: 60px; transform: scale(1.4); pointer-events: none !important; }
+.gw-after { position: absolute; left: 530px; top: 300px; width: 470px; height: 360px; pointer-events: none !important; animation: fadeIn 0.25s ease both; }
+.gw-after img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gw-after img.ghost { animation: gw-ghost 5s ease both; }
+@keyframes gw-ghost { 0% { opacity: 0; } 15% { opacity: 1; } 60% { opacity: 0.85; } 100% { opacity: 0; } }

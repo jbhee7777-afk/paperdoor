@@ -18,7 +18,7 @@
   const waves = (f, b) => (b === 'bellBig' ? 2 : b === 'bellMid' ? 3 : (f.smallW || 6) / 2);
   const RELIEF = [3, 4, 2];
   const ANSWER = ['bellMid', 'bellSmall', 'bellBig'];
-  const ink = '#4a2c18';
+  const ink = '#2e1a0c';
   const wavePath = (x, y, w, n, a) => {
     let d = `M${x} ${y}`;
     const steps = Math.max(24, Math.round(n * 24));
@@ -123,15 +123,14 @@
     svg += `<path d="M556 346 L557 ${346 + 7 * 21}" stroke-width="3" stroke-dasharray="7 6"/>
       <path d="M545 ${346 + 7 * 21} q11 -12 22 0 q-11 14 -22 0" stroke-width="3"/>`;
     svg += `</g>`;
-    svg += `<path d="${wavePath(820, 470, 400, 2, 22)}" fill="none" stroke="${ink}" stroke-width="3"/>`;
-    svg += `<path d="${wavePath(820, 560, 400, 4, 22)}" fill="none" stroke="${ink}" stroke-width="3"/></svg>`;
+    svg += `<path d="${wavePath(820, 405, 400, 2, 20)}" fill="none" stroke="${ink}" stroke-width="3"/>`;
+    svg += `<path d="${wavePath(820, 500, 400, 4, 20)}" fill="none" stroke="${ink}" stroke-width="3"/></svg>`;
     b.insertAdjacentHTML('afterbegin', svg);
     const t = (txt, css) => { const d = document.createElement('div'); d.className = 'ss-hand'; d.style.cssText = css; d.innerHTML = txt; b.appendChild(d); };
-    t('진자 상자 여섯', 'left:350px;top:285px;width:400px');
-    t('(가운데 점선 = 흔들개)', 'left:350px;top:596px;width:400px;font-size:22px');
+    t('진자 상자 여섯 <span style="font-size:22px">(점선 = 흔들개)</span>', 'left:350px;top:285px;width:420px');
     t('종은 떨림이에요', 'left:820px;top:285px;width:420px');
-    t('느린 떨림 = 물결이 적다 = 낮은 소리', 'left:820px;top:500px;width:430px;font-size:22px');
-    t('잦은 떨림 = 물결이 많다 = 높은 소리', 'left:820px;top:590px;width:430px;font-size:22px');
+    t('느린 떨림 = 물결이 적다 = 낮은 소리', 'left:820px;top:432px;width:440px;font-size:25px');
+    t('잦은 떨림 = 물결이 많다 = 높은 소리', 'left:820px;top:528px;width:440px;font-size:25px');
   }
 
   /* ── 문 위 부조 (zoom/relief: 아치 셋 가운데 x 480 / 800 / 1135) ── */

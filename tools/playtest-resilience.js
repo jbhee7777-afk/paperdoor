@@ -31,6 +31,8 @@ const CASES = [
   { room: 'shadow', flags: { talked: true, performed: true }, inv: [], expectFlags: ['doorOpen'] },
   { room: 'foldhouse', flags: { talked: true, foldin: true, mapFolded: true }, inv: [], expectInv: ['sheet'] },
   { room: 'foldhouse', flags: { talked: true, foldin: true, mapFolded: true, sheetOn: true, litSeen: true, doorOpen: true }, inv: [], expectFlags: ['doorOpen'] },
+  { room: 'scaleshop', flags: { talked: true, weightGot: true, boxFull: true, coinsDone: true, safeOpen: true, crownsTaken: true, realPicked: true, doorOpen: true, lifted: true }, inv: [], expectInv: ['clockweight'] },
+  { room: 'scaleshop', flags: { talked: true, weightGot: true, boxFull: true, coinsDone: true }, inv: [], expectInv: ['silverbox'] },
   { room: 'soundshop', flags: { talked: true, box7: true, bigTaken: true, phoneDone: true }, inv: [], expectInv: ['bellMid', 'bellBig', 'bellSmall'] },
   { room: 'soundshop', flags: { talked: true, box7: true, bigTaken: true, phoneDone: true, smallW: 8, tuned: true, hang: ['bellMid', 'bellSmall', 'bellBig'], doorOpen: true }, inv: [], expectFlags: ['doorOpen'] },
 ];

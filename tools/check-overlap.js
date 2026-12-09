@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const BASE = 'file://' + path.join(__dirname, '..', 'index.html');
-const ALL = ['greenhouse', 'toyshop', 'clock13', 'upside', 'sea', 'desk', 'laundry', 'lighthouse', 'station', 'studio', 'bindery', 'teahouse', 'observatory', 'shadow', 'foldhouse', 'soundshop'];
+const ALL = ['greenhouse', 'toyshop', 'clock13', 'upside', 'sea', 'desk', 'laundry', 'lighthouse', 'station', 'studio', 'bindery', 'teahouse', 'observatory', 'shadow', 'foldhouse', 'soundshop', 'scaleshop'];
 const rooms = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 
 (async () => {

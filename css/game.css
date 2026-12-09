@@ -594,3 +594,34 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
   100% { transform: rotate3d(var(--ax), var(--ay), 0, 0deg); filter: brightness(1); }
 }
 @keyframes hf-take { 0%, 52% { opacity: 1; transform: none; } 60%, 100% { opacity: 0; transform: translateY(40px) scale(0.6); } }
+/* 16장 울림 공방: 진자 벽, 장부·부조 그림, 바이스 물결 카드, 메트로놈, 실 전화기 */
+.ss-pend, .ss-ledger, .ss-relief, .ss-vise, .ss-cat, .ss-wall { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.ss-pend > svg, .ss-ledger > svg, .ss-relief > svg, .ss-cat > svg, .ss-wall > svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+.ss-pend img, .ss-vise img, .ss-cat img, .ss-wall img { position: absolute; pointer-events: none; }
+.ss-btn { position: absolute; pointer-events: auto; font-size: 24px; padding: 0 10px; }
+.ss-cap { position: absolute; text-align: center; padding: 4px 0; border-radius: 18px; background: rgba(30, 18, 8, 0.62); font-family: var(--f-title); font-size: 26px; color: #fff1cf; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8), 0 0 10px rgba(0, 0, 0, 0.6); pointer-events: none; }
+.ss-tick { position: absolute; border: 0; background: none; padding: 0; cursor: var(--cursor); pointer-events: auto; text-align: right; }
+.ss-tick span { display: inline-block; min-width: 40px; margin-right: 4px; padding: 2px 6px; border-radius: 12px; font-family: var(--f-title); font-size: 24px; color: #fff1cf; background: rgba(40, 24, 10, 0.55); text-shadow: 0 1px 0 #000; }
+.ss-tick:hover span { background: rgba(120, 70, 20, 0.8); }
+.ss-tick.on span { background: #f3d98b; color: #3a200c; text-shadow: none; box-shadow: 0 0 12px rgba(255, 220, 140, 0.8); }
+.ss-swing { transform-box: view-box; }
+.ss-swing.big { animation: ssSwingBig ease-in-out infinite alternate; }
+.ss-swing.swinger { animation: ssSwingMid ease-in-out infinite alternate; }
+.ss-swing.tiny { animation: ssSwingTiny ease-in-out infinite alternate; }
+@keyframes ssSwingBig { 0% { transform: rotate(-4deg); } 100% { transform: rotate(16deg); } }
+@keyframes ssSwingMid { 0% { transform: rotate(-12deg); } 100% { transform: rotate(12deg); } }
+@keyframes ssSwingTiny { 0% { transform: rotate(-0.8deg); } 100% { transform: rotate(0.8deg); } }
+.ss-hand { position: absolute; font-family: var(--f-title); font-size: 28px; color: #4a2c18; text-align: left; pointer-events: none; }
+.ss-wavecard { position: absolute; border-radius: 10px; background: linear-gradient(#f6ead0, #ead7ac); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), inset 0 0 30px rgba(140, 100, 50, 0.35); pointer-events: none; }
+.ss-wavecard svg { position: absolute; left: 0; top: -14px; }
+.ss-wavecard p { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--f-title); font-size: 26px; color: #4a2c18; }
+.ss-wavecard p.ss-empty { top: 70px; bottom: auto; color: #7a5a38; }
+.ss-vbell { filter: drop-shadow(4px 6px 0 rgba(0, 0, 0, 0.3)); }
+.ss-breath { position: absolute; transform-origin: 50% 100%; animation: ssBreath ease-in-out infinite alternate; pointer-events: none; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 55%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 55%, #000 62%, transparent 100%); }
+.ss-breath.awake { animation-duration: 0.45s !important; }
+@keyframes ssBreath { 0% { transform: scaleY(1); } 100% { transform: scaleY(1.035); } }
+.ss-arm { transform-box: view-box; animation: ssArm ease-in-out infinite alternate; }
+@keyframes ssArm { 0% { transform: rotate(-20deg); } 100% { transform: rotate(20deg); } }
+.ss-hook { position: absolute; border: 0; background: none; padding: 0; cursor: var(--cursor); pointer-events: auto; }
+.ss-hook span { position: absolute; right: -6px; top: -6px; width: 36px; height: 36px; line-height: 36px; border-radius: 50%; font-family: var(--f-title); font-size: 22px; color: #fff1cf; background: rgba(40, 24, 10, 0.65); }
+.ss-hook.on span { background: #f3d98b; color: #3a200c; }

@@ -22,10 +22,17 @@
     { id: 'observatory', part: 3, n: '13장', title: '태엽 천문대', mood: '반짝이는 밤하늘' },
     { id: 'shadow', part: 3, n: '14장', title: '그림자 인형극장', mood: '아슬아슬 신비한' },
     { id: 'foldhouse', part: 3, n: '15장', title: '접히는 집', mood: '새벽처럼 고요한' },
+    // 4편 「멈춘 결말」 — 3편보다 어렵고 문제가 두 배. 멈춘 시계탑의 네 부품을 되찾는다
+    { id: 'soundshop', part: 4, n: '16장', title: '울림 공방', mood: '노을빛 따스한' },
+    { id: 'scaleshop', part: 4, n: '17장', title: '너구리 저울 상점', mood: '둥실둥실 신기한' },
+    { id: 'sungarden', part: 4, n: '18장', title: '해시계 정원', mood: '느긋하고 햇살 가득한' },
+    { id: 'glassworks', part: 4, n: '19장', title: '색유리 공방', mood: '빛이 춤추는' },
+    { id: 'clocktower', part: 4, n: '20장', title: '멈춘 시계탑', mood: '웅장하고 두근거리는' },
   ];
   const PARTS = {
     1: { kicker: '1편 · 종이 책 속 다섯 개의 방', sub: '페이퍼도어 · 다섯 개의 문', lede: '다락방에서 찾은 낡은 종이 책을 펼쳤더니, 책장 사이 작은 종이 문이 덜컥 열렸어요! 다섯 방에서 <b>이야기 열쇠</b>를 모아 집으로 돌아가요.' },
     3: { kicker: '3편 · 종이의 뒷면 (어른도 어려운 방)', sub: '페이퍼도어 · 종이의 뒷면', lede: '완성된 책의 마지막 장 뒤에서 잉크가 <b>거꾸로</b> 배어 나와요. 책의 뒷면 세계를 묶어 두는 다섯 가지가 사라지고 있어요. 진짜 세상의 원리로 풀어요.' },
+    4: { kicker: '4편 · 멈춘 결말 (3편보다 어려운 방)', sub: '페이퍼도어 · 멈춘 결말', lede: '돌아온 책의 마지막 장이 텅 비어 있어요. 책 속 시계탑이 멈춰서 <b>결말</b>이 오지 않아요. 흩어진 네 부품을 되찾아 시계탑을 다시 움직여요.' },
     2: { kicker: '2편 · 같은 책, 다음 장', sub: '페이퍼도어 · 봄을 찾아서', lede: '다섯 개의 문을 지났는데 책장이 한 장 더 펄럭! 스케치북 구석의 이름 <b>“봄”</b>. 종이학 접이와 함께 이 책을 만든 사람을 찾아가요.' },
   };
   let part = 1;
@@ -61,7 +68,7 @@
       <div class="layer grain"></div>
       <div class="book">
         <img class="book-seal" src="assets/ui/seal.svg" alt="">
-        <div class="part-tabs" role="tablist">${[1, 2, 3].map((k) => `<button class="part-tab${k === part ? ' on' : ''}" data-part="${k}" role="tab" aria-selected="${k === part}">${k}편</button>`).join('')}</div>
+        <div class="part-tabs" role="tablist">${[1, 2, 3, 4].map((k) => `<button class="part-tab${k === part ? ' on' : ''}" data-part="${k}" role="tab" aria-selected="${k === part}">${k}편</button>`).join('')}</div>
         <p class="book-kicker">${P.kicker}</p>
         <h1>PAPERDOOR</h1>
         <p class="book-sub">${P.sub}</p>

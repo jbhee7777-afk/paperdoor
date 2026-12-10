@@ -37,6 +37,8 @@ const CASES = [
   { room: 'sungarden', flags: { talked: true, drained: true, pointerGot: true, pointerIn: true, time4: true, bobGot: true, bloomed: true }, inv: [], expectInv: ['bob', 'cord'] },
   { room: 'glassworks', flags: { taken: true, pc: { apple: 'R', tangerine: 'O', banana: 'Y', leaf: 'G', sea: 'B', grape: 'V' }, doorOpen: true, night: true, done: true }, inv: [], expectInv: ['dial'] },
   { room: 'glassworks', flags: { taken: true }, inv: [], expectInv: ['glass'] },
+  { room: 'clocktower', flags: { parts: true, hooks: ['s', null, null], lift: true }, inv: [], expectInv: ['bell_m', 'bell_l', 'bob', 'dial'] },
+  { room: 'clocktower', flags: { parts: true }, inv: ['bell_s'], expectInv: ['bell_s', 'bell_m', 'bell_l', 'weight', 'bob', 'dial'] },
   { room: 'soundshop', flags: { talked: true, box7: true, bigTaken: true, phoneDone: true }, inv: [], expectInv: ['bellMid', 'bellBig', 'bellSmall'] },
   { room: 'soundshop', flags: { talked: true, box7: true, bigTaken: true, phoneDone: true, smallW: 8, tuned: true, hang: ['bellMid', 'bellSmall', 'bellBig'], doorOpen: true }, inv: [], expectFlags: ['doorOpen'] },
 ];

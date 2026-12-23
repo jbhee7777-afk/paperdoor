@@ -270,7 +270,7 @@
       }
       this.skyB.style.opacity = lit ? 1 : 0;
       const beamSrc = room.beams && room.beams[s.view] ? this.src(room.beams[s.view]) : '';
-      if (this.beams.dataset.src !== beamSrc) { this.beams.dataset.src = beamSrc; this.beams.src = beamSrc || 'data:,'; }
+      if (this.beams.dataset.src !== beamSrc) { this.beams.dataset.src = beamSrc; this.beams.src = beamSrc || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; }
       if (window.Sfx && window.Sfx.ambient) window.Sfx.ambient(room.ambient ? room.ambient(s) : null);
 
       // 벽마다 자기 층(wall)을 따로 두고 한 번 그려 둔 뒤 보이기/숨기기만 바꾼다 → 벽을 돌려도 다시 그리지 않아 바로 보인다

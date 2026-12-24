@@ -33,6 +33,7 @@ const CASES = [
   { room: 'foldhouse', flags: { talked: true, foldin: true, mapFolded: true, sheetOn: true, litSeen: true, doorOpen: true }, inv: [], expectFlags: ['doorOpen'] },
   { room: 'scaleshop', flags: { talked: true, weightGot: true, boxFull: true, coinsDone: true, safeOpen: true, crownsTaken: true, realPicked: true, doorOpen: true, lifted: true }, inv: [], expectInv: ['clockweight'] },
   { room: 'scaleshop', flags: { talked: true, weightGot: true, boxFull: true, coinsDone: true }, inv: [], expectInv: ['silverbox'] },
+  { room: 'scaleshop', flags: { talked: true, weightGot: true, boxFull: true, coinsDone: true, safeOpen: true, crownsTaken: true, realPicked: true, bk: 4, bkOn: true }, inv: [], expectFlags: ['doorOpen'] },
   { room: 'sungarden', flags: { talked: true, drained: true, pointerGot: true, pointerIn: true, time4: true, bobGot: true, bloomed: true, pendulum: true }, inv: [], expectInv: ['pendulum'] },
   { room: 'sungarden', flags: { talked: true, drained: true, pointerGot: true, pointerIn: true, time4: true, bobGot: true, bloomed: true }, inv: [], expectInv: ['bob', 'cord'] },
   { room: 'glassworks', flags: { taken: true, pc: { apple: 'R', tangerine: 'O', banana: 'Y', leaf: 'G', sea: 'B', grape: 'V' }, doorOpen: true, night: true, done: true }, inv: [], expectInv: ['dial'] },

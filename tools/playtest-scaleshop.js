@@ -28,6 +28,11 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html') + '#play-scales
   const setF = (o) => p.evaluate((o) => Object.assign(window.__game.s.flags, o), o);
   const expect = async (cond, msg) => { if (!(await cond())) fails.push(msg); };
 
+  // 물건을 잡아 (x, y)로 끌어다 놓는다
+  const dragTo = async (label, x, y, wait = 300) => {
+    const r = await p.locator(`[aria-label="${label}"]:visible`).first().boundingBox();
+    await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.mouse.move(x - 30, y - 20, { steps: 4 }); await p.mouse.move(x, y, { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(wait);
+  };
   await shot('01-north');
   for (const v of ['east', 'south', 'west']) { await p.click('.nav-right'); await shot('02-' + v); }
   await p.click('.nav-right');
@@ -50,10 +55,11 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html') + '#play-scales
   await clickObj('접시저울'); await shot('06a-balance');
   await clickObj('가짜 고르기'); await clickObj('금화 5');
   await expect(async () => !(await flags()).coinsDone, '찍어서 가짜를 맞힘');
-  const weigh = async (L, R) => { for (const i of L) await clickObj(`금화 ${i + 1}`); for (const i of R) { await clickObj(`금화 ${i + 1}`); await clickObj(`금화 ${i + 1}`); } await clickObj('달아 보기'); };
+  const weigh = async (L, R) => { for (const i of L) await dragTo(`금화 ${i + 1}`, 430, 560); for (const i of R) await dragTo(`금화 ${i + 1}`, 1184, 560); await clickObj('달아 보기'); };
   const clear = () => clickObj('모두 내리기');
   await weigh([0], [1]); await clear(); await weigh([2], [3]); await clear(); await clickObj('달아 보기');
   await expect(async () => (await flags()).coin.used === 0, '세 번째 저울질이 막히지 않음');
+  await clickObj('금화 9'); await expect(async () => (await flags()).coin.pos[8] === 'L', '눌러서 금화 올리기 안 됨'); await clear();
   await weigh([0, 1, 2], [3, 4, 5]); await shot('06b-weigh1');
   let c = (await flags()).coin.cand; await clear();
   await weigh([c[0]], [c[1]]); await shot('06c-weigh2');
@@ -66,12 +72,12 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html') + '#play-scales
   // 4. 대저울: 아무렇게나(기울어짐) → 4@6 → 8@3
   await view('south'); await clickObj('곰과 생쥐 그림'); await clickObj('대저울');
   await sel('silverbox'); await clickObj('대저울 갈고리'); await shot('07a-steel-box');
-  await clickObj('추 2'); await clickObj('눈금 9');
+  await dragTo('추 2', 715 + 82 * 8, 500);
   await expect(async () => !(await flags()).leveled, '아무렇게나 걸었는데 수평'); await shot('07b-steel-tilt');
-  await clickObj('눈금 9');
+  await dragTo('추 2', 1020, 700); await expect(async () => !Object.keys((await flags()).hung).length, '추를 선반에 못 돌려놓음');
   await clickObj('추 4'); await clickObj('눈금 6');
   await expect(async () => (await flags()).leveled, '4@6인데 수평 아님'); await shot('07c-steel-level');
-  await clickObj('눈금 6'); await clickObj('추 8'); await clickObj('눈금 3'); await shot('07d-steel-8');
+  await clickObj('눈금 6'); await dragTo('추 8', 715 + 82 * 2, 480); await shot('07d-steel-8');
   await expect(async () => (await flags()).levels.length === 2, '8@3 검산이 안 됨'); await back();
 
   // 5. 금고: 23(틀림) → 24
@@ -85,19 +91,28 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html') + '#play-scales
   // 6. 넘친 물: 두 왕관 → ㄴ(가짜) → ㄱ
   await view('west'); await sel('crowns'); await clickObj('물 수조'); await shot('09a-tank');
   await clickObj('ㄱ이 진짜 금'); await expect(async () => !(await has('rope')), '물에 넣어 보지도 않았는데 추 줄이 나옴');
-  await clickObj('왕관 ㄱ 넣기'); await p.waitForTimeout(1900); await clickObj('왕관 ㄴ 넣기'); await p.waitForTimeout(1900); await shot('09b-tank-both');
+  await dragTo('왕관 ㄱ 넣기', 760, 230, 750); await p.screenshot({ path: OUT + '09a2-tank-dip.png' }); await p.waitForTimeout(1600); await clickObj('왕관 ㄴ 넣기'); await p.waitForTimeout(1900); await shot('09b-tank-both');
   await clickObj('ㄴ이 진짜 금'); await expect(async () => !(await has('rope')), '가짜 왕관에서 추 줄이 나옴');
   // 틀리면 섞인다: 다시 재서 물이 덜 넘친 쪽을 고른다
   await setF({ crownJam: 0, swap: true }); await clickObj('왕관 ㄱ 넣기'); await p.waitForTimeout(1900); await clickObj('왕관 ㄴ 넣기'); await p.waitForTimeout(1900);
   await clickObj('ㄴ이 진짜 금'); await p.waitForTimeout(1900);
   await expect(async () => await has('rope'), '진짜 왕관인데 추 줄을 못 얻음');
 
-  // 7. 물통: 5잔 그대로(넘침) → 4잔
+  // 7. 물통: 들어서 뜨고 붓고, 양동이를 건다. 5잔(넘침) → 쏟기 → 4잔
   await clickObj('물통 선반'); await shot('10a-jugs');
-  await clickObj('큰 통 가득 채우기'); await clickObj('큰 통 → 양동이에 붓기');
-  await expect(async () => !(await flags()).doorOpen && (await flags()).bk === 0, '5잔을 부었는데 문이 열리거나 양동이가 안 비워짐');
-  for (const a of ['큰 통 가득 채우기', '큰 통 → 작은 통에 붓기', '작은 통 비우기', '큰 통 → 작은 통에 붓기', '큰 통 가득 채우기', '큰 통 → 작은 통에 붓기']) await clickObj(a);
-  await shot('10b-jugs-4'); await clickObj('큰 통 → 양동이에 붓기'); await p.waitForTimeout(2200);
+  const TANK = [900, 150], BIG = [322, 540], SMALL = [545, 575], PAIL = [728, 575], HOOK = [929, 520], W = 1650;
+  await dragTo('양동이', ...TANK, 500); await expect(async () => (await flags()).bk === 0, '양동이로 바로 물을 뜸');
+  await dragTo('큰 통', ...PAIL, 400); await expect(async () => (await flags()).bk === 0, '빈 통에서 물이 나옴');
+  await dragTo('큰 통', ...TANK, 520); await p.screenshot({ path: OUT + '10a2-dip.png' }); await p.waitForTimeout(1200);
+  await dragTo('큰 통', ...PAIL, 700); await p.screenshot({ path: OUT + '10a3-pour.png' }); await p.waitForTimeout(1000);
+  await dragTo('양동이', ...HOOK, 900); await shot('10a4-heavy');
+  await expect(async () => !(await flags()).doorOpen && (await flags()).bk === 5, '5잔을 걸었는데 문이 열림');
+  await dragTo('양동이', ...TANK, W); await expect(async () => (await flags()).bk === 0 && !(await flags()).bkOn, '양동이를 못 비움');
+  for (const [a, to] of [['큰 통', TANK], ['큰 통', SMALL], ['작은 통', TANK], ['큰 통', SMALL], ['큰 통', TANK], ['큰 통', SMALL]]) await dragTo(a, ...to, W);
+  await expect(async () => (await flags()).jb === 4, '큰 통에 4잔이 안 남음'); await shot('10b-jugs-4');
+  await clickObj('큰 통'); await clickObj('양동이'); await p.waitForTimeout(W); // 눌러서도 부을 수 있다
+  await expect(async () => (await flags()).bk === 4 && !(await flags()).doorOpen, '양동이를 걸기 전에 문이 열림');
+  await dragTo('양동이', ...HOOK, 900); await p.screenshot({ path: OUT + '10c-level.png' }); await p.waitForTimeout(2300);
   await expect(async () => (await flags()).doorOpen, '4잔인데 문이 안 열림'); await shot('11-west-open');
 
   // 8. 시계탑 추

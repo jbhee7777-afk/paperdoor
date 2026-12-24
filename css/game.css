@@ -627,7 +627,7 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 /* 17장 너구리 저울 상점: 금화 접시저울, 대저울, 금고 다이얼, 넘친 물, 물통 */
 .ss-bal, .ss-sy, .ss-safe, .ss-tank, .ss-jugs { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
 .ss-bal > svg, .ss-sy svg, .ss-safe > svg, .ss-tank > svg { position: absolute; left: 0; top: 0; pointer-events: none; }
-.ss-sy img, .ss-tank img { position: absolute; pointer-events: none; }
+.ss-sy img, .ss-tank img, .ss-bal img, .ss-jugs img { position: absolute; pointer-events: none; }
 .ss-pan { position: absolute; transition: top 0.6s cubic-bezier(.3, 1.4, .5, 1); -webkit-mask-image: linear-gradient(#000 92%, transparent); mask-image: linear-gradient(#000 92%, transparent); }
 .ss-coin { position: absolute; border: 0; padding: 0; background: none; cursor: var(--cursor); pointer-events: auto; transition: top 0.6s cubic-bezier(.3, 1.4, .5, 1); filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.35)); }
 .ss-coin img { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -841,3 +841,17 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 .sg-trace { touch-action: none; cursor: none; } .sg-pen { pointer-events: none !important; width: 130px; } .sg-pen img { width: 100%; }
 .obj.sg-cell img { object-fit: cover; } .obj.sg-tiltL { transform: rotate(-0.6deg); } .obj.sg-nt { filter: brightness(0.75); }
 .obj.sg-pale img { filter: saturate(0.35); } .obj.sg-warm img { filter: sepia(0.35) saturate(2.1); }
+
+/* 17장 손으로 옮기기 (끌어서 접시·눈금·수조로) */
+.ss-coin, .ss-wt, .ss-crown, .ss-jug { position: absolute; border: 0; padding: 0; background: none; pointer-events: auto; touch-action: none; cursor: grab; }
+.ss-coin { transition: none; } .ss-coin span { left: 50%; top: 42%; padding: 0; background: none; font-size: 32px; color: #4a2606; text-shadow: 0 1px 0 rgba(255, 236, 160, 0.9), 0 0 5px rgba(255, 226, 130, 0.9); transform: translate(-50%, -50%) scaleY(0.8); }
+.ss-arm2, .ss-pan2 { position: absolute; pointer-events: none; transition: top 0.6s cubic-bezier(.3, 1.4, .5, 1), transform 0.6s cubic-bezier(.3, 1.4, .5, 1); }
+.ss-hub { position: absolute; left: 756px; top: 200px; width: 88px; height: 100px; background-size: 1600px 900px; background-position: -756px -200px; pointer-events: none; }
+.ss-wt img, .ss-crown img, .ss-jug img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .ss-wt { filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.3)); }
+.ss-wt b, .ss-jug b, .ss-engr { position: absolute; font-family: var(--f-title); font-weight: 700; color: #3a1d04; text-shadow: 0 1.5px 0 rgba(255, 226, 150, 0.75); pointer-events: none; } .ss-wt b { left: 0; right: 0; top: 47%; text-align: center; line-height: 1; } .ss-jug b { transform: translate(-50%, -50%); white-space: nowrap; }
+.ss-engr { font-size: 52px; color: #241002; text-shadow: 0 0 7px #ffe08a, 0 0 7px #ffe08a, 0 2px 0 #ffe9a8; text-align: center; line-height: 1; }
+.ss-lock { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; pointer-events: none; } .ss-jugs > svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+.ss-jug { filter: drop-shadow(5px 5px 2px rgba(20, 10, 0, 0.38)); } .ss-jug svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; } .ss-jug.held { filter: drop-shadow(0 0 12px #fff3b0) drop-shadow(0 0 4px #fff3b0); transform: translateY(-14px); }
+.ss-spot { position: absolute; border: 0; background: none; pointer-events: auto; cursor: pointer; }
+.ss-stream { position: absolute; width: 13px; border-radius: 7px; background: linear-gradient(90deg, #6fb0ca, #e4f7ff 45%, #7fbdd6); z-index: 41; pointer-events: none; opacity: 0; animation: ssStream 1.25s linear; } @keyframes ssStream { 0%, 42% { opacity: 0; } 47%, 76% { opacity: 0.92; } 80%, 100% { opacity: 0; } }
+.ss-rule { position: absolute; box-sizing: border-box; padding: 9px 8px; background: #f6e8c4; border: 2px solid #6b4a24; border-radius: 4px; color: #3a2410; font-family: var(--f-body, inherit); font-size: 19px; line-height: 1.4; text-align: center; box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.3); pointer-events: none; } .ss-rule b { display: block; font-size: 24px; } .ss-rule hr { border: 0; border-top: 1.5px solid #b08b52; margin: 6px 8px; } .ss-rule u { text-decoration: none; font-weight: 700; color: #a5281b; }

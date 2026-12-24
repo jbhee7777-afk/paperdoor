@@ -84,9 +84,12 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html') + '#play-scales
 
   // 6. 넘친 물: 두 왕관 → ㄴ(가짜) → ㄱ
   await view('west'); await sel('crowns'); await clickObj('물 수조'); await shot('09a-tank');
+  await clickObj('ㄱ이 진짜 금'); await expect(async () => !(await has('rope')), '물에 넣어 보지도 않았는데 추 줄이 나옴');
   await clickObj('왕관 ㄱ 넣기'); await p.waitForTimeout(1900); await clickObj('왕관 ㄴ 넣기'); await p.waitForTimeout(1900); await shot('09b-tank-both');
   await clickObj('ㄴ이 진짜 금'); await expect(async () => !(await has('rope')), '가짜 왕관에서 추 줄이 나옴');
-  await setF({ crownJam: 0 }); await clickObj('ㄱ이 진짜 금'); await p.waitForTimeout(1900);
+  // 틀리면 섞인다: 다시 재서 물이 덜 넘친 쪽을 고른다
+  await setF({ crownJam: 0, swap: true }); await clickObj('왕관 ㄱ 넣기'); await p.waitForTimeout(1900); await clickObj('왕관 ㄴ 넣기'); await p.waitForTimeout(1900);
+  await clickObj('ㄴ이 진짜 금'); await p.waitForTimeout(1900);
   await expect(async () => await has('rope'), '진짜 왕관인데 추 줄을 못 얻음');
 
   // 7. 물통: 5잔 그대로(넘침) → 4잔

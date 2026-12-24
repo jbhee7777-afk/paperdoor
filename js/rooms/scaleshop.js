@@ -85,8 +85,8 @@
       c.pos[i] = c.pos[i] === 'T' ? 'L' : c.pos[i] === 'L' ? 'R' : 'T';
       c.last = null; api.sfx('clink'); game.save(); balanceWidget(container, api, game);
     }
-    cap(b, c.pick ? '가짜라고 생각하는 금화를 누르세요' : `금화를 누르면 왼쪽 → 오른쪽 → 내리기 · 남은 저울질 ${2 - c.used}번`, 'left:1030px;top:306px;width:340px;font-size:21px');
-    btn(b, `달아 보기`, 'left:1050px;top:96px;width:300px;height:58px', () => {
+    cap(b, c.pick ? '가짜라고 생각하는 금화를 누르세요' : `금화를 누르면 왼쪽 → 오른쪽 → 내리기 · 남은 저울질 ${2 - c.used}번`, 'left:36px;top:300px;width:300px;font-size:21px');
+    btn(b, `달아 보기`, 'left:36px;top:90px;width:280px;height:58px', () => {
       if (game.busy) return;
       const L = c.pos.map((p, i) => (p === 'L' ? i : -1)).filter((i) => i >= 0), R = c.pos.map((p, i) => (p === 'R' ? i : -1)).filter((i) => i >= 0);
       if (c.used >= 2) { api.sfx('nope'); coinReset(f, '삐걱— 저울이 세 번째는 못 버텨! 금화가 와르르 섞였어. 처음부터 다시.', api); game.save(); balanceWidget(container, api, game); return; }
@@ -99,8 +99,8 @@
       say(api, c.last === 'E' ? '저울이 딱 수평이야. 올린 금화는 모두 진짜!' : c.last === 'L' ? '왼쪽 접시가 쓱 올라갔어. 왼쪽이 더 가벼워!' : '오른쪽 접시가 쓱 올라갔어. 오른쪽이 더 가벼워!', 3400);
       game.save(); balanceWidget(container, api, game);
     });
-    btn(b, c.pick ? '고르기 그만' : '가짜 고르기', 'left:1050px;top:166px;width:300px;height:58px', () => { c.pick = !c.pick; api.sfx('tap'); game.save(); balanceWidget(container, api, game); });
-    btn(b, '모두 내리기', 'left:1050px;top:236px;width:300px;height:58px', () => { c.pos = Array(9).fill('T'); c.last = null; api.sfx('tap'); game.save(); balanceWidget(container, api, game); });
+    btn(b, c.pick ? '고르기 그만' : '가짜 고르기', 'left:36px;top:160px;width:280px;height:58px', () => { c.pick = !c.pick; api.sfx('tap'); game.save(); balanceWidget(container, api, game); });
+    btn(b, '모두 내리기', 'left:36px;top:230px;width:280px;height:58px', () => { c.pos = Array(9).fill('T'); c.last = null; api.sfx('tap'); game.save(); balanceWidget(container, api, game); });
   }
 
   /* ── 대저울 (zoom/steelyard_bare + 막대 그림: 받침점 555,450 · 눈금 1~10 x=715+82k) ── */
@@ -209,6 +209,7 @@
 
   /* ── 넘친 물 (zoom/tank: 물이 가득 찬 수조, 꼭지 아래 눈금컵 안쪽 x 770~990, 바닥 y 750) ── */
   const OVER = { 1: 3, 2: 4 }; // ㄱ(진짜) 3칸, ㄴ(가짜) 4칸
+  const realOf = (f) => (f.swap ? 2 : 1), overOf = (f, k) => (k === realOf(f) ? OVER[1] : OVER[2]);
   const CNAME = { 1: 'ㄱ', 2: 'ㄴ' };
   const lvY = (n) => 750 - n * 26;
   const CROWN_MS = 20000;
@@ -236,9 +237,9 @@
         game.busy = true; api.sfx('splash');
         tankWidget(container, api, game, k);
         game.after(1500, () => {
-          game.busy = false; f.over[k] = OVER[k]; f.cupNow = OVER[k];
-          say(api, `왕관 ${CNAME[k]}을 넣었더니 물이 넘쳐 눈금컵에 ${OVER[k]}칸만큼 받혔어. 왕관을 꺼내고 수조를 다시 가득 채웠어.`, 4600);
-          if (f.over[1] && f.over[2]) api.note('넘친 물', '무게가 같은 두 왕관. ㄱ은 3칸, ㄴ은 4칸만큼 물이 넘쳤다.');
+          game.busy = false; f.over[k] = overOf(f, k); f.cupNow = f.over[k];
+          say(api, `왕관 ${CNAME[k]}을 넣었더니 물이 넘쳐 눈금컵에 ${f.over[k]}칸만큼 받혔어. 왕관을 꺼내고 수조를 다시 가득 채웠어.`, 4600);
+          if (f.over[1] && f.over[2]) api.note('넘친 물', `무게가 같은 두 왕관. ㄱ은 ${f.over[1]}칸, ㄴ은 ${f.over[2]}칸만큼 물이 넘쳤다.`);
         });
       };
       b.appendChild(cb);
@@ -249,15 +250,18 @@
     function pick(k) {
       if (game.busy) return;
       if (left(f.crownJam) > 0) { say(api, `구루가 왕관을 다시 닦는 중이야. ${left(f.crownJam)}초만.`); return; }
-      if (k === 1) {
+      if (!f.over[1] || !f.over[2]) { say(api, '아직 몰라. 두 왕관을 모두 물에 넣어 보고 비교해야 해.'); return; }
+      if (k === realOf(f)) {
         f.realPicked = true; api.take('crowns'); api.give('rope'); api.sfx('shine'); game.save();
-        say(api, '왕관 ㄱ 안쪽을 보니… 튼튼한 추 줄이 감겨 있어! 같은 무게인데 물이 덜 넘쳤으니, 더 작고 단단한 진짜 금이었던 거야.', 6000);
+        say(api, `왕관 ${CNAME[k]} 안쪽을 보니… 튼튼한 추 줄이 감겨 있어! 같은 무게인데 물이 덜 넘쳤으니, 더 작고 단단한 진짜 금이었던 거야.`, 6000);
         api.note('진짜 왕관', '무게가 같으면, 부피가 작은(물이 덜 넘친) 쪽이 더 무거운 재료 = 진짜 금.');
         game.after(1600, () => { game.s.zoom = null; });
         return;
       }
-      f.crownJam = Date.now() + CROWN_MS; api.sfx('nope'); game.save();
-      say(api, '왕관 ㄴ을 살짝 긁어 보니… 속이 놋쇠야! 가벼운 놋쇠로 크게 만들어서 금처럼 보였던 거야.', 5000);
+      // 틀리면 두 왕관이 뒤섞인다 (남은 하나를 누르는 찍기 방지)
+      f.crownJam = Date.now() + CROWN_MS; f.swap = Math.random() < 0.5; f.over = {}; f.cupNow = 0; api.sfx('nope'); game.save();
+      say(api, `왕관 ${CNAME[k]}을 살짝 긁어 보니… 속이 놋쇠야! 구루가 두 왕관을 반짝반짝 닦다가 그만 뒤섞어 버렸대. 물에 다시 넣어 봐야겠어.`, 5600);
+      tankWidget(container, api, game);
       game.after(CROWN_MS + 100, () => {});
     }
   }
@@ -492,7 +496,7 @@
       if (!f.safeOpen) return { key: 'safe', steps: ['대저울이 수평일 때 (추 무게 × 눈금 번호)를 계산해요.', '추 4 × 눈금 6 = 24. 추 8 × 눈금 3도 24예요.', '남쪽 금고 다이얼을 24에 맞추고 손잡이를 돌리세요.'] };
       if (!f.realPicked) {
         if (!f.crownsTaken) return { key: 'crowns', steps: ['금고가 열렸어요.', '안에 왕관 두 개가 있어요.', '남쪽 금고를 눌러 왕관을 꺼내세요.'] };
-        return { key: 'tank', steps: ['무게가 같은 두 왕관 중 진짜 금을 가려야 해요. 물이 가득 찬 수조가 있죠.', '물에 넣으면 왕관 부피만큼 물이 넘쳐요. 무게가 같으면 금은 무거운 재료라 더 작아요. 물이 덜 넘친 쪽이 진짜예요.', '왕관 두 개를 서쪽 수조에 쓰고 둘 다 넣어 본 뒤, ㄱ이 진짜 금을 고르세요.'] };
+        return { key: 'tank', steps: ['무게가 같은 두 왕관 중 진짜 금을 가려야 해요. 물이 가득 찬 수조가 있죠.', '물에 넣으면 왕관 부피만큼 물이 넘쳐요. 무게가 같으면 금은 무거운 재료라 더 작아요. 물이 덜 넘친 쪽이 진짜예요.', '왕관 두 개를 서쪽 수조에 쓰고 둘 다 넣어 본 뒤, 물이 덜 넘친(3칸) 왕관을 고르세요.'] };
       }
       if (!f.doorOpen) return { key: 'jugs', steps: ['서쪽 자물쇠 양동이에 물을 정확히 4잔 담아야 해요. 통은 5잔짜리와 3잔짜리뿐이에요.', '큰 통을 채워 작은 통에 부으면 큰 통엔 2잔이 남아요. 이 2잔을 잘 써 보세요.', '큰 통 채우기 → 큰 통→작은 통 → 작은 통 비우기 → 큰 통→작은 통 → 큰 통 채우기 → 큰 통→작은 통 → 큰 통→양동이.'] };
       if (h('rope')) return { key: 'lift', steps: ['문이 열렸어요. 안쪽 고리에 시계탑 추가 있어요.', '맨손으로는 안 빠져요. 튼튼한 줄이 있죠.', '추 줄을 고른 채 서쪽 문 안의 시계탑 추를 누르세요.'] };

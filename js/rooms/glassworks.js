@@ -238,9 +238,14 @@
     if (f.doorOpen) g += '<circle cx="1420" cy="413" r="60" fill="rgb(255,40,40)" opacity="0.45"/>';
     MIRRORS.forEach(([c, r], i) => {
       const ang = [0, -45, 90, 45][f.mir[i]];
-      g += `<g transform="translate(${cx(c)} ${cy(r)})"><circle r="40" fill="#8a6a42" stroke="#3a2a18" stroke-width="5"/><circle r="12" fill="#5a4028"/><g transform="rotate(${ang})"><rect x="-62" y="-8" width="124" height="16" rx="6" fill="#dfe8ee" stroke="#4a4a4a" stroke-width="4"/><rect x="-56" y="-3" width="112" height="4" fill="#ffffff" opacity="0.8"/></g></g>`;
+      // 놋쇠 받침 위의 납작한 거울 (위에서 본 모습): 받침 그림자·테·나사, 거울 유리의 반사광과 연필 빗금
+      let screws = ''; for (let k = 0; k < 4; k++) screws += `<g transform="rotate(${45 + k * 90}) translate(35 0)"><circle r="4.5" fill="#8f8f8f" stroke="#222" stroke-width="2"/><path d="M-3 0h6" stroke="#222" stroke-width="1.6"/></g>`;
+      let hat = ''; for (let k = 0; k < 9; k++) hat += `<path d="M${-34 + k * 5} ${36 - Math.abs(k - 5)} l${10 + k} -${11 + k}" stroke="#2c2c2c" stroke-width="1.5" opacity=".5"/>`;
+      g += `<g transform="translate(${cx(c)} ${cy(r)})"><ellipse cx="7" cy="10" rx="50" ry="48" fill="#000" opacity=".32"/><circle r="47" fill="url(#gwBase)" stroke="#1d1d1d" stroke-width="4.5"/><circle r="39" fill="none" stroke="#2b2b2b" stroke-width="2" opacity=".75"/><circle r="43" fill="none" stroke="#efefef" stroke-width="2" opacity=".35"/>${hat}${screws}<g transform="rotate(${ang})"><path d="M-66 6 L66 8 L62 20 L-60 19Z" fill="#000" opacity=".28"/><path d="M-68 -10 Q-70 0 -67 11 L67 12 Q70 1 68 -10 Z" fill="#6f6f6f" stroke="#1d1d1d" stroke-width="4" stroke-linejoin="round"/><path d="M-60 -6 L60 -6 L60 5 L-60 5Z" fill="url(#gwGlass)" stroke="#2a2a2a" stroke-width="1.6"/><path d="M-44 4 l9 -9 h11 l-9 9z M8 4 l9 -9 h22 l-9 9z" fill="#fff" opacity=".85"/><circle cx="-64" cy="1" r="5" fill="#a8a8a8" stroke="#1d1d1d" stroke-width="2.4"/><circle cx="64" cy="1" r="5" fill="#a8a8a8" stroke="#1d1d1d" stroke-width="2.4"/></g></g>`;
     });
-    g += `<g transform="translate(${COLX[0] - 60} ${cy(SRC_ROW)})"><rect x="-44" y="-22" width="60" height="44" rx="10" fill="#5a5a5a" stroke="#2a2a2a" stroke-width="4"/><rect x="12" y="-28" width="20" height="56" rx="6" fill="#9a9a9a" stroke="#2a2a2a" stroke-width="4"/></g>`;
+    g = '<defs><radialGradient id="gwBase" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#d8d8d8"/><stop offset=".5" stop-color="#8b8b8b"/><stop offset="1" stop-color="#474747"/></radialGradient><linearGradient id="gwGlass" x1="0" x2="1" y1="0" y2=".2"><stop offset="0" stop-color="#b9c8d2"/><stop offset=".45" stop-color="#f6fbff"/><stop offset="1" stop-color="#93a6b3"/></linearGradient></defs>' + g;
+    const srcK = on[0] || 'R';
+    g += `<g transform="translate(${COLX[0] - 72} ${cy(SRC_ROW)}) rotate(-31) scale(-1 1)"${on.length ? '' : ' style="filter:grayscale(1)"'}><image href="${game.src(`props/${{ R: 'fl_r', G: 'fl_g', B: 'fl_b' }[srcK]}.webp`)}" x="-46" y="-85" width="190" height="130"/></g>`;
     svg(b, g);
     if (f.doorOpen) { cap(b, '수정이 빨갛게 빛나며 문이 열렸어.', 'left:560px;top:96px'); return; }
     MIRRORS.forEach(([c, r], i) => hot(b, `거울 ${i + 1}`, `left:${cx(c) - 70}px;top:${cy(r) - 62}px;width:140px;height:124px`, () => {

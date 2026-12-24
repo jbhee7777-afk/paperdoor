@@ -43,6 +43,8 @@ const CASES = [
   { room: 'twoseasons', flags: { season: 'winter', talk: true, dRing: true, dRod: true, dKey: true, door: true }, inv: [], expectInv: ['drawing'] },
   { room: 'glyphmarket', flags: { book: true, nuts: true, open: true, tr: 2, fox: true }, inv: [], expectInv: ['shell', 'rubL'] },
   { room: 'glyphmarket', flags: { book: true, open: true, nuts: true, boat: true, letter: true, map: true, fox: true, rL: true, rR: true, stone: true, gate: true }, inv: [], expectInv: ['drawing'] },
+  { room: 'magicbox', flags: { pn: 3, maze: true, rings: true, rg: [0, 0, 0, 0], pl: 3, bloom: true, fc: true }, inv: [], expectInv: ['cyl', 'coin', 'coin2'] },
+  { room: 'magicbox', flags: { pn: 3, maze: true, rings: true, cyl: true, slide: true, c1: true, c2: true, coins: 2, pl: 3, bloom: true, fc: true, open: true, dark: true, chair: 'hand', key: true, tinyHat: true }, inv: [], expectInv: ['chair', 'key', 'hats'] },
   { room: 'soundshop', flags: { talked: true, box7: true, bigTaken: true, phoneDone: true }, inv: [], expectInv: ['bellMid', 'bellBig', 'bellSmall'] },
   { room: 'soundshop', flags: { talked: true, box7: true, bigTaken: true, phoneDone: true, smallW: 8, tuned: true, hang: ['bellMid', 'bellSmall', 'bellBig'], doorOpen: true }, inv: [], expectFlags: ['doorOpen'] },
 ];

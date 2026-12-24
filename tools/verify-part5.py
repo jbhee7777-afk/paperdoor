@@ -120,3 +120,18 @@ if __name__ == '__main__':
     for p in barter(): print('22장 교환:', ' → '.join([p[0][0]]+[x[2] for x in p]), f'({len(p)}번)')
     print('23장 고리 넷 최소 횟수:', rings()); p = slide(SLIDE); print('23장 미닫이 최소:', p and len(p), p)
     q = make_quilt(); print('25장 그림 아홉 폭:', q)
+
+# ── 22장 구현판: 여우 말 세 벌(각각 참말 하나·답 하나), 지도 길 하나 ──
+def fox_sets():
+    for says, ans in [([(0,0),(1,1),(0,1)],1), ([(2,1),(0,1),(2,0)],0), ([(1,0),(2,1),(1,1)],2)]:
+        assert [b for b in range(3) if sum((b == k) != bool(no) for k, no in says) == 1] == [ans]
+def route():
+    ed = dict(a='bc', b='acd', c='abei', d='befz', e='cdgj', f='dgh', g='efhk', h='fg', i='c', j='e', k='g', z='d')
+    out = []
+    def go(p):
+        if p[-1] == 'z': out.append(p); return
+        for n in ed[p[-1]]:
+            if n not in p: go(p + n)
+    go('a'); return [p for p in out if ('bc' in p or 'cb' in p) and 'h' in p]
+if __name__ == '__main__':
+    fox_sets(); r = route(); assert r == ['abceghfdz'], r; print('22장 여우 말 세 벌 OK, 지도 길:', r)

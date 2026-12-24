@@ -47,6 +47,8 @@ const CASES = [
   { room: 'magicbox', flags: { pn: 3, maze: true, rings: true, cyl: true, slide: true, c1: true, c2: true, coins: 2, pl: 3, bloom: true, fc: true, open: true, dark: true, chair: 'hand', key: true, tinyHat: true }, inv: [], expectInv: ['chair', 'key', 'hats'] },
   { room: 'foginn', flags: { met: true, gl: true }, inv: [], expectInv: ['glasses'] },
   { room: 'foginn', flags: { met: true, gl: true, glasses: true, lk: [1, 1, 1, 1, 1, 1], letter: true }, inv: [], expectInv: ['envelope', 'drawing'], expectFlags: ['tabled'] },
+  { room: 'summergallery', flags: { ball: true, rolling: true, moon: true, paper: true, rib: true, pen: true }, inv: [], expectInv: ['envelope', 'forest', 'moon', 'boat', 'ribbon', 'pencil'] },
+  { room: 'summergallery', flags: { ball: true, w: [0, 1, 2, 3, 4, 5, 6, 7, 8], wall: true, paper: true, stamp: true, sail: true }, inv: [], expectInv: ['envelope', 'stamp'] },
   { room: 'soundshop', flags: { talked: true, box7: true, bigTaken: true, phoneDone: true }, inv: [], expectInv: ['bellMid', 'bellBig', 'bellSmall'] },
   { room: 'soundshop', flags: { talked: true, box7: true, bigTaken: true, phoneDone: true, smallW: 8, tuned: true, hang: ['bellMid', 'bellSmall', 'bellBig'], doorOpen: true }, inv: [], expectFlags: ['doorOpen'] },
 ];

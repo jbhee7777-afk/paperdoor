@@ -117,16 +117,17 @@
     return [hor, a, z];
   }
   function slideWidget(c, api) {
+    if (c.querySelector('.mb-block.held')) return; // 끄는 동안에는 다시 그리지 않는다
     const b = box(c, 'mb-slide'), f = api.flags, st = f.sl || (f.sl = fresh());
     Object.keys(SL).forEach((k) => {
       const [, , w, h] = SL[k], [x, y] = st[k], el = hot(b, k === 'K' ? '금 조각' : '나무 조각 ' + k, `left:${SX + x * CW + 3}px;top:${SY + y * CH + 3}px;width:${w * CW - 6}px;height:${h * CH - 6}px;`, () => {}, 'mb-block' + (k === 'K' ? ' gold' : ''));
       el.style.backgroundImage = `url(${api.game.src(k === 'K' ? 'props/blkg.webp' : h > w ? 'props/blkv.webp' : w === 3 ? 'props/blk3.webp' : 'props/blk2.webp')})`;
       if (f.slide) { el.style.pointerEvents = 'none'; if (k === 'K') { el.style.zIndex = 5; if (el.animate) el.animate([{ transform: 'none' }, { transform: 'translateX(330px)', opacity: 1, offset: 0.8 }, { transform: 'translateX(380px)', opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'forwards' }); } return; }
       let from = null, rg = null, cur = 0;
-      el.onpointerdown = (e) => { e.stopPropagation(); from = api.game.toStage(e); rg = slideRange(st, k); cur = 0; try { el.setPointerCapture(e.pointerId); } catch (_) { /* 마우스 없는 기기 */ } };
+      el.onpointerdown = (e) => { e.stopPropagation(); from = api.game.toStage(e); rg = slideRange(st, k); cur = 0; el.classList.add('held'); try { el.setPointerCapture(e.pointerId); } catch (_) { /* 마우스 없는 기기 */ } };
       el.onpointermove = (e) => { if (!from) return; const p = api.game.toStage(e), u = rg[0] ? CW : CH; cur = Math.max(-rg[1] * u, Math.min(rg[2] * u, rg[0] ? p[0] - from[0] : p[1] - from[1])); el.style.transform = rg[0] ? `translateX(${cur}px)` : `translateY(${cur}px)`; };
       const drop = (e) => {
-        if (!from) return;
+        el.classList.remove('held'); if (!from) return;
         const p = api.game.toStage(e), u = rg[0] ? CW : CH, moved = Math.hypot(p[0] - from[0], p[1] - from[1]); from = null;
         let n = Math.round(cur / u);
         if (moved < 10) n = rg[2] ? 1 : rg[1] ? -1 : 0; // 톡 누르면 갈 수 있는 쪽으로 한 칸

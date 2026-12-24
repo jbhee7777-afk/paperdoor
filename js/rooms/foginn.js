@@ -14,11 +14,14 @@
   const redo = (api) => { api.save(); api.render(); };
   const im = (api, n) => `<img src="${api.game.src(n)}" alt="">`;
   // 끌기: el을 누른 채 움직이면 move(무대 x, 무대 y), 놓으면 end()
+  // 끄는 동안 타이머가 방을 다시 그려도 잡은 물건을 놓치지 않게 위젯 그리기를 미룬다 (still)
+  let grab = null, late = false;
+  const still = (fn) => (c, api, game) => { if (grab && c.contains(grab)) { late = true; return; } grab = null; fn(c, api, game); };
   const drag = (api, el, move, end) => {
     let on = null;
-    el.onpointerdown = (e) => { e.stopPropagation(); e.preventDefault(); on = api.game.toStage(e); try { el.setPointerCapture(e.pointerId); } catch (_) { /* 포인터 없는 기기 */ } move(on, true); };
+    el.onpointerdown = (e) => { e.stopPropagation(); e.preventDefault(); on = api.game.toStage(e); grab = el; late = false; try { el.setPointerCapture(e.pointerId); } catch (_) { /* 포인터 없는 기기 */ } move(on, true); };
     el.onpointermove = (e) => { if (on) { e.stopPropagation(); move(api.game.toStage(e), false); } };
-    el.onpointerup = el.onpointercancel = () => { if (on) { on = null; if (end) end(); } };
+    el.onpointerup = el.onpointercancel = () => { if (on) { on = null; grab = null; const l = late; late = false; if (end) end(); if (l) api.render(); } };
     el.onclick = (e) => e.stopPropagation();
   };
 
@@ -317,10 +320,10 @@
     },
 
     zooms: {
-      page: { bg: 'zoom/page.webp', dimLit: 0, widget: pageWidget },
-      blot: { bg: 'zoom/desk.webp', dimLit: 0, widget: blotWidget },
+      page: { bg: 'zoom/page.webp', dimLit: 0, widget: still(pageWidget) },
+      blot: { bg: 'zoom/desk.webp', dimLit: 0, widget: still(blotWidget) },
       bells: { bg: 'zoom/bells.webp', dimLit: 0, widget: bellWidget },
-      candles: { bg: 'zoom/candles.webp', dimLit: 0, widget: candleWidget },
+      candles: { bg: 'zoom/candles.webp', dimLit: 0, widget: still(candleWidget) },
       board: { bg: 'zoom/board.webp', dimLit: 0, widget: boardWidget },
       clockH: { bg: 'zoom/clock_hall.webp', dimLit: 0, widget: clockWidget(5, 20, 186), note: ['현관 괘종시계', '지금 다섯 시 이십 분을 가리켜.'] },
       clockD: { bg: 'zoom/clock_dine.webp', dimLit: 0, widget: clockWidget(4, 20, 182), note: ['식당 벽시계', '지금 네 시 이십 분을 가리켜.'] },
@@ -348,7 +351,7 @@
     ending: {
       title: '안개가 걷힌 아침',
       text: ['손님들이 온 순서대로 짐을 들고 인사했어요. 포근은 안경을 닦으며 말했지요. “기억은 흐려져도, 자국은 남는답니다.”', '다람쥐가 맡아 둔 봉투에는 받는 사람 “봄”만 적혀 있어요. 보낸 사람 자리는 지워졌어요.', '되찾은 그림 네 장이 가방 속에서 서로 끌리듯 바스락거려요. 숲길 끝에 하얀 화랑이 보여요.'],
-      next: '5편 · 25장 「여름의 화랑」은 만드는 중이에요',
+      next: '5편 · 25장 「여름의 화랑」으로 이어져요',
       image: 'assets/rooms/foginn/bg/west_open.webp',
     },
   });

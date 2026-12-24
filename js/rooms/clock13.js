@@ -13,6 +13,7 @@
   const F = (s) => s.flags;
   const moon = (s) => !!s.flags.curtainOpen;
 
+  const left = (t) => Math.ceil(((t || 0) - Date.now()) / 1000);
   function lockWidget(container, api, game) {
     const f = api.flags;
     if (f.lh === undefined) f.lh = 12;
@@ -32,14 +33,28 @@
       if (game.busy || f.trunkOpen) return;
       if (game.s.sel) { api.say('그건 자물쇠에 쓸 수 없어.'); game.s.sel = null; game.render(); return; }
       f.lh = (f.lh % 12) + 1; api.sfx('tick');
+      game.save(); game.render();
+    };
+    box.appendChild(b);
+    // 시각을 정한 뒤 직접 열어 본다. 틀리면 바늘이 12시로 돌아가고 잠깐 잠긴다
+    const o = document.createElement('button');
+    o.className = 'plain-btn'; o.textContent = '뚜껑 열어 보기';
+    o.style.cssText = 'position:absolute;left:1075px;top:610px;width:220px;height:64px;padding:0;pointer-events:auto';
+    o.onclick = (e) => {
+      e.stopPropagation();
+      if (game.busy || f.trunkOpen) return;
+      if (left(f.lockJam) > 0) { api.sfx('locked'); api.say(`자물쇠 태엽이 다시 감기는 중이야. ${left(f.lockJam)}초만 기다리자.`); return; }
       if (f.lh === 4) {
         f.trunkOpen = true; // 정답은 바로 기록
         game.busy = true;
         setTimeout(() => { game.busy = false; api.sfx('unlock'); api.say('철컥! 트렁크 뚜껑이 열렸어.'); game.s.zoom = 'trunkIn'; game.save(); game.render(); }, 600);
+      } else {
+        f.lh = 12; f.lockJam = Date.now() + 15000; api.sfx('locked');
+        api.say('덜컹. 안 열려. 바늘이 또르르 12시로 돌아가 버렸어. 이 시각이 아닌가 봐.');
       }
       game.save(); game.render();
     };
-    box.appendChild(b);
+    box.appendChild(o);
     container.appendChild(box);
   }
 
@@ -255,7 +270,7 @@
         ],
       },
       lock: { bg: 'zoom/trunk_lock', widget: lockWidget, dimLit: 0.1,
-        objects: [{ id: 'lockHit', x: 0, y: 0, w: 0, h: 0, img: '', hit: [560, 680, 480, 120], label: '시계 자물쇠', look: '짧은 바늘만 움직이는 시계 자물쇠야. 오른쪽 손잡이를 누를 때마다 짧은 바늘이 한 칸씩 돌아가.' }] },
+        objects: [{ id: 'lockHit', x: 0, y: 0, w: 0, h: 0, img: '', hit: [560, 680, 480, 120], label: '시계 자물쇠', look: '짧은 바늘만 움직이는 시계 자물쇠야. 오른쪽 손잡이를 누를 때마다 짧은 바늘이 한 칸씩 돌아가. 시각을 맞춘 다음 뚜껑을 열어 봐야겠어.' }] },
       trunkIn: {
         bg: 'zoom/trunk_open', dimLit: 0.1,
         objects: [
@@ -276,7 +291,7 @@
       if (!f.trunkOpen) {
         if (!f.glowRead) return { key: 'glow', steps: ['달빛이 들자 벽 어딘가에 빛나는 글씨가 나타났어요.', '동쪽 창 오른쪽 벽을 보세요.', '빛나는 글씨를 눌러 읽어 보세요.'] };
         if (!f.mirrorSeen) return { key: 'mirror', steps: ['북쪽 괘종시계는 글자가 뒤집혀서 읽기 어려워요.', '빛나는 글씨가 “거울 속 시계”라고 했어요. 남쪽 벽에 큰 거울이 있어요.', '남쪽 거울을 눌러 거울에 비친 시계의 짧은 바늘을 보세요.'] };
-        return { key: 'trunk', steps: ['시간을 맞춰 여는 자물쇠가 있어요.', '서쪽 낡은 트렁크의 시계 자물쇠예요. 거울 속 시계와 같은 곳으로 짧은 바늘을 돌려요.', '오른쪽 손잡이를 눌러 짧은 바늘을 IV(4)에 맞추세요.'] };
+        return { key: 'trunk', steps: ['시간을 맞춰 여는 자물쇠가 있어요.', '서쪽 낡은 트렁크의 시계 자물쇠예요. 거울 속 시계와 같은 곳으로 짧은 바늘을 돌려요.', '오른쪽 손잡이를 눌러 짧은 바늘을 IV(4)에 맞추고 “뚜껑 열어 보기”를 누르세요.'] };
       }
       if (!f.candlePlaced) {
         if (!f.watchTaken || !f.spoolTaken) return { key: 'trunkIn', steps: ['트렁크가 열렸어요. 안을 살펴보세요.', '서쪽 트렁크를 눌러 안을 봐요.', '트렁크 속 회중시계와 실패를 모두 챙기세요.'] };

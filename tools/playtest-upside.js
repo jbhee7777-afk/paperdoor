@@ -43,7 +43,10 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html') + '#play-upside
   await view('west'); await sel('handle'); await clickObj('뒤집기 레버'); await shot('06a-lever');
   await clickObj('뒤집기 레버'); await shot('06a2-lever-zoom');
   await clickObj('레버 손잡이 당기기'); await p.waitForTimeout(400);
-  await clickObj('구름 단추'); await shot('06a3-wrong');
+  for (const b of ['구름 단추', '해 단추', '언덕 단추']) await clickObj(b);
+  await shot('06a3-wrong');
+  await clickObj('해 단추');
+  if (await p.evaluate(() => { const f = window.__game.s.flags, bad = f.seq.length || f.panelOk || !f.panelJam; f.panelJam = 0; return !!bad; })) errs.push('레버 단추: 틀린 뒤 안 잠김');
   for (const b of ['해 단추', '구름 단추', '언덕 단추']) await clickObj(b);
   await shot('06a4-panel-ok');
   await clickObj('레버 손잡이 당기기'); await p.waitForTimeout(1200); await shot('06b-flipping'); await p.waitForTimeout(2400); await shot('06c-flipped');

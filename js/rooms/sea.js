@@ -14,6 +14,7 @@
   const lamps = (s) => !!s.flags.lampsOn;
   const NUMS = [12, 25, 31, 47, 53, 58, 64, 72, 85, 36, 91, 28, 44, 67, 15, 83, 79, 96];
 
+  const left = (t) => Math.ceil(((t || 0) - Date.now()) / 1000);
   function boxesWidget(container, api, game) {
     let box = container.querySelector('.boxes');
     if (box) box.remove();
@@ -31,8 +32,11 @@
         if (game.busy) return;
         if (game.s.sel) { api.say('우편함에 넣을 건 아직 없어.'); game.s.sel = null; game.render(); return; }
         if (!api.flags.lampsOn) { api.say('너무 어두워서 번호가 하나도 안 보여.'); api.sfx('nope'); return; }
-        if (n === 58) { api.sfx('unlock'); api.set('box58'); game.s.zoom = 'box58'; game.save(); game.render(); return; }
-        api.sfx('locked'); api.say(`${n}번 우편함은 잠겨 있어. 다른 집 우편함이야.`);
+        const wait = left(api.flags.boxJam);
+        if (wait > 0) { api.sfx('locked'); api.say(`우편함들이 놀라서 모두 꼭 닫혀 있어. ${wait}초쯤 뒤에 다시 열어 보자.`); return; }
+        if (n === 58) { api.sfx('unlock'); api.set('box58'); api.say('딸깍! 58번 우편함이 열렸어.'); game.s.zoom = 'box58'; game.save(); game.render(); return; }
+        api.flags.boxJam = Date.now() + 15000; api.save(); api.sfx('locked');
+        api.say(`찰칵찰칵! ${n}번은 다른 집 우편함이야. 우편함들이 놀라서 모두 문을 꼭 닫아 버렸어. 번호를 확실히 알고 열어야겠어.`, 5200);
       };
       box.appendChild(b);
     });
@@ -59,7 +63,6 @@
         b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll');
         api.sfx('dial');
         // 단계적 반응: 그 바퀴가 맞는 숫자면 작게 딸깍 + 놋쇠 빛 (아이가 하나씩 확인하며 생각할 수 있게)
-        b.classList.toggle('right', f.edial[i] === +'138'[i]); if (f.edial[i] === +'138'[i]) api.sfx('tick');
         if (f.edial.join('') === '138') {
           f.elevatorOpen = true; game.busy = true;
           setTimeout(() => {

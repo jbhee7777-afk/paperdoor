@@ -34,7 +34,13 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html') + '#play-clock1
   // 3. 트렁크 시계 자물쇠: 짧은 바늘만 4시로 (12 → 4, 네 번)
   await view('west'); await clickObj('양초'); await p.waitForTimeout(400);
   await clickObj('낡은 트렁크'); await shot('07a-lock');
+  const F3 = () => p.evaluate(() => window.__game.s.flags);
+  await clickObj('짧은 바늘 돌리기'); await p.click('text=뚜껑 열어 보기'); let q3 = await F3();
+  if (q3.trunkOpen || q3.lh !== 12 || !q3.lockJam) errs.push('트렁크: 틀린 시각인데 안 잠김');
+  await p.evaluate(() => { window.__game.s.flags.lockJam = 0; });
   for (let i = 0; i < 4; i++) await clickObj('짧은 바늘 돌리기');
+  if ((await F3()).trunkOpen) errs.push('트렁크: 바늘만 돌렸는데 열림');
+  await p.click('text=뚜껑 열어 보기');
   await p.waitForTimeout(900); await shot('07b-trunk-open');
   await clickObj('회중시계'); await p.waitForTimeout(400); await clickObj('바늘 꽂힌 실패'); await p.waitForTimeout(400); await back();
   // 4. 거미에게 실 → 작은 열쇠 → 책상 서랍 → 성냥

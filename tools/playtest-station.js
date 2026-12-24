@@ -46,9 +46,13 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html') + '#play-statio
   await view('east'); await clickObj('종이학 접이'); await shot('09b-crane');
   await view('west'); await clickObj('선로 전환기'); await expect(async () => !(await flags()).lever, '얼어붙은 전환기가 움직임');
   await sel('shovel'); await clickObj('선로 전환기');
-  await clickObj('선로 전환기'); await clickObj('선로 전환기'); await shot('10-lever3');
-  await expect(async () => !!(await flags()).trainHere, '선로 3에 맞췄는데 기적이 안 울림');
+  await clickObj('선로 전환기'); await view('north'); await clickObj('곰 역장 곰곰이'); await shot('10a-wrong-train');
+  await expect(async () => { const f = await flags(); return !f.trainHere && f.trainJam > 0; }, '2번 선로인데 다락방행 기차가 옴');
+  await p.evaluate(() => { window.__game.s.flags.trainJam = 0; });
+  await view('west'); await clickObj('선로 전환기'); await shot('10-lever3');
+  await expect(async () => !(await flags()).trainHere, '역장님께 말하기 전에 기차가 옴');
   await view('north'); await clickObj('곰 역장 곰곰이'); await p.waitForTimeout(1500);
+  await expect(async () => !!(await flags()).trainHere, '선로 3에 맞췄는데 기적이 안 울림');
   await p.evaluate(() => window.__game.openHint()); await shot('11-hint'); await p.keyboard.press('Escape');
   await view('south'); await shot('12-train'); await clickObj('별빛 열차'); await p.waitForTimeout(2200); await shot('13-ending');
   const f = await flags();

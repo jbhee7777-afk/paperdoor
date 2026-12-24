@@ -24,6 +24,9 @@
     whistle: '곰곰이 아저씨가 기적을 불어 줄 거야.', thaw: '전환기가 꽁꽁 얼었어. 단단한 걸로 톡톡 깨 볼까? 삽 같은 거!', board: '기차다! 다락방으로 가자!',
   };
 
+  const left = (t) => Math.ceil(((t || 0) - Date.now()) / 1000);
+  // 다른 선로를 고르고 부탁하면 엉뚱한 기차가 지나간다
+  const OTHER = { 1: '물결 그림을 단 바다행', 2: '산 그림을 단 산골행' };
   function bearClick(api) {
     const f = api.flags;
     if (!f.awake) {
@@ -32,6 +35,12 @@
       return;
     }
     if (f.trainHere) { api.say('곰곰이: “기차표 꼭 챙기고요! 봄이한테 안부 전해 줘요.”', 0, { who: 'bear' }); return; }
+    if (left(f.trainJam) > 0) { api.say(`곰곰이: “지금은 다른 기차가 지나가는 중이에요. ${left(f.trainJam)}초만 기다려 줘요. 그동안 기차표 그림을 다시 볼까요?”`, 5000, { who: 'bear' }); return; }
+    if (f.lever && pos(api.game.s) !== 3) {
+      f.trainJam = Date.now() + 15000; api.sfx('rooster');
+      api.say(`곰곰이: “삐익—! ${f.lever}번 선로!” …칙칙폭폭. ${OTHER[f.lever]} 기차가 역을 그냥 지나가 버렸어. 우리가 탈 기차가 아니야.`, 6000, { who: 'bear' });
+      return;
+    }
     if (pos(api.game.s) !== 3) { api.say('곰곰이: “다락방행 기차는 몇 번 선로더라… 창밖 시간표를 보고 바깥 선로 전환기를 맞춰 줄래요? 그럼 기적을 불게요!”', 6000, { who: 'bear', note: '곰곰이의 부탁' }); return; }
     api.set('trainHere'); api.sfx('rooster'); api.burst('dust', 800, 300, 20);
     api.say('곰곰이: “삐익—! 다락방행 별빛 열차, 3번 선로로 들어옵니다! 승강장으로 가 보세요.”', 5600, { who: 'bear' });
@@ -175,8 +184,7 @@
               const f = api.flags;
               if (!f.thawed) { api.sfx('locked'); api.say('끙… 손잡이가 꽁꽁 얼어붙어서 꿈쩍도 안 해. 얼음을 깨뜨릴 단단한 게 있으면…'); return; }
               f.lever = (pos(api.game.s) % 3) + 1; api.sfx('creak');
-              if (f.lever === 3 && f.awake && !f.trainHere) { f.trainHere = true; api.sfx('rooster'); api.say('철컥, 3번! 역장실 쪽에서 “삐익—!” 기적 소리가 울려. 다락방행 별빛 열차가 승강장으로 들어온다!', 5600); return; }
-              api.say(`선로 전환기를 ${f.lever}번으로 철컥 돌렸어. 위 번호판도 ${f.lever}번이 됐어.`);
+              api.say(`선로 전환기를 ${f.lever}번으로 철컥 돌렸어. 위 번호판도 ${f.lever}번이 됐어.${f.awake && !f.trainHere ? ' 이 번호가 맞으면 곰 역장님께 기적을 불어 달라고 하자.' : ''}`);
             },
             use: {
               shovel: (api) => { if (api.flags.thawed) { api.say('얼음은 이미 깼어.'); return; } api.set('thawed'); api.sfx('dig'); api.burst('dust', 750, 520, 20); api.say('삽 손잡이로 톡톡톡! 손잡이에 붙은 얼음이 쩍 갈라져 떨어졌어. 이제 움직이겠다.', 5000); },
@@ -221,7 +229,7 @@
         return { key: 'wake', steps: ['꽃 냄새로 봄이 온 걸 알려 줘요.', '곰 역장님 코끝에 꽃을 대요.', '봄꽃을 고른 채 북쪽 곰곰이를 누르세요.'] };
       }
       if (!f.thawed) return { key: 'thaw', steps: ['다락방행 기차를 부르려면 바깥 선로 전환기를 돌려야 해요. 그런데 꽁꽁 얼었어요.', '단단한 걸로 얼음을 톡톡 깨면 돼요. 가방에 뭐가 있죠?', '눈삽을 고른 채 서쪽 선로 전환기를 누르세요.'] };
-      if (pos(s) !== 3) return { key: 'lever', steps: ['다락방행 기차는 몇 번 선로일까요? 기차표의 도착지 그림을 보세요.', '동쪽 창밖 시간표엔 번호가 없어요. 그림이 위에서부터 몇 번째 줄에 있는지 세어 봐요.', '서쪽 선로 전환기를 눌러 3번에 맞추세요.'] };
+      if (pos(s) !== 3) return { key: 'lever', steps: ['다락방행 기차는 몇 번 선로일까요? 기차표의 도착지 그림을 보세요.', '동쪽 창밖 시간표엔 번호가 없어요. 그림이 위에서부터 몇 번째 줄에 있는지 세어 봐요.', '서쪽 선로 전환기를 3번에 맞춘 뒤 북쪽 곰곰이에게 말하세요.'] };
       return { key: 'whistle', steps: ['곰 역장님께 기적을 불어 달라고 해요.', '선로를 3번에 맞췄어요.', '북쪽 곰곰이를 누르세요.'] };
     },
 

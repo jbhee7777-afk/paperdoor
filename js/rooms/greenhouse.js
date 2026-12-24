@@ -54,8 +54,7 @@
         num.textContent = f.dial[i];
         b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll');
         api.sfx('dial');
-        // 단계적 반응: 그 바퀴가 맞는 숫자면 작게 딸깍 + 놋쇠 빛 (아이가 하나씩 확인하며 생각할 수 있게)
-        b.classList.toggle('right', f.dial[i] === +'352'[i]); if (f.dial[i] === +'352'[i]) api.sfx('tick');
+        // 한 자리씩 맞는지는 알려 주지 않는다 (알려 주면 거울 없이도 열린다)
         if (f.dial.join('') === '352') {
           game.busy = true;
           setTimeout(() => {

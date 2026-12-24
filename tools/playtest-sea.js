@@ -37,6 +37,8 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html') + '#play-sea';
   await view('east'); await clickObj('우편함 벽'); await clickObj('58번 우편함'); await p.waitForTimeout(300); await back();
   await clickObj('등불 끈'); await p.waitForTimeout(2600); await shot('06-east-lit');
   await clickObj('우편함 벽'); await shot('07a-boxes'); await clickObj('31번 우편함');
+  await clickObj('58번 우편함'); await p.waitForTimeout(200);
+  if (await p.evaluate(() => { const f = window.__game.s.flags, bad = !!f.box58; f.boxJam = 0; return bad; })) errs.push('우편함: 틀린 직후인데 바로 열림');
   await clickObj('58번 우편함'); await p.waitForTimeout(600); await shot('07b-box58'); await clickObj('주소 스티커'); await p.waitForTimeout(600); await back();
   // 4. 편지 + 주소 + 우표
   await sel('address'); await sel('letter'); await p.waitForTimeout(300);

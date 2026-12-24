@@ -38,7 +38,6 @@
           b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll');
           api.sfx('dial');
         // 단계적 반응: 그 바퀴가 맞는 숫자면 작게 딸깍 + 놋쇠 빛 (아이가 하나씩 확인하며 생각할 수 있게)
-        b.classList.toggle('right', f.sdial[i] === +code[i]); if (f.sdial[i] === +code[i]) api.sfx('tick');
           if (f.sdial.join('') === code) {
             f[flag] = true;
             game.busy = true;
@@ -106,19 +105,20 @@
     api.after(2600, () => { api.set('landed'); api.sfx('dig'); api.burst('dust', 800, 700, 30); api.say('쿵! 이제 바닥이 바닥에 있어. 소파 쪽에서 무언가 짤랑 떨어지는 소리가 났어!', 4600); });
   }
 
+  const left = (t) => Math.ceil(((t || 0) - Date.now()) / 1000);
   function panelPress(kind) {
     return (api) => {
       const f = api.flags;
       if (f.panelOk) { api.say('단추판 잠금은 이미 풀렸어.'); return; }
       f.seq = f.seq || [];
-      const next = ORDER[f.seq.length];
-      if (kind === next) {
-        f.seq.push(kind); api.sfx('click');
-        if (f.seq.length === 3) { f.panelOk = true; api.sfx('unlock'); api.burst('spark', 800, 720, 24); api.say('딸깍딸깍딸깍! 레버 잠금이 풀렸어.'); }
-      } else {
-        f.seq = []; api.sfx('nope');
-        api.say('삐— 단추 불이 모두 꺼졌어. 순서가 틀렸나 봐.');
-      }
+      if (left(f.panelJam) > 0) { api.sfx('locked'); api.say(`단추판이 뜨끈뜨끈해. 식을 때까지 ${left(f.panelJam)}초만 기다리자. 그동안 그림을 한 번 더 볼까?`); return; }
+      if (f.seq.includes(kind)) { api.say('이미 누른 단추야.'); return; }
+      // 셋을 다 누른 뒤에야 맞았는지 알 수 있다
+      f.seq.push(kind); api.sfx('click');
+      if (f.seq.length < 3) return;
+      if (f.seq.join() === ORDER.join()) { f.panelOk = true; api.sfx('unlock'); api.burst('spark', 800, 720, 24); api.say('딸깍딸깍딸깍! 레버 잠금이 풀렸어.'); return; }
+      f.seq = []; f.panelJam = Date.now() + 15000; api.sfx('nope');
+      api.say('삐— 단추 불이 모두 꺼졌어. 셋의 순서가 틀렸나 봐.');
     };
   }
 

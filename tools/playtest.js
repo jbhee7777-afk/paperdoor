@@ -35,6 +35,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   await clickObj('작업대 서랍'); await shot('04-drawer');
   const dials = await p.$$('.dial');
   for (const [i, n] of [[0, 3], [1, 5], [2, 2]]) for (let k = 0; k < n; k++) { await dials[i].click(); await p.waitForTimeout(60); }
+  if (await p.evaluate(() => !!document.querySelector('.dial.right'))) errs.push('서랍 숫자가 한 자리씩 맞는지 새어 나감');
   await p.waitForTimeout(800); await shot('05-drawer-open');
   await clickObj('magnetIn'); await p.waitForTimeout(500);
   await clickObj('seedsIn'); await p.waitForTimeout(500);

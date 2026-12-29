@@ -124,12 +124,12 @@
     const moving = !!f.mov, end = f.end || 'w'; // end: 'w'(추에 묶기) 'c'(천장 고리)
     const up = f.lift ? 250 : 0;
     const wx = moving ? 705 : 750, wTop = 585 - up;
-    const rope = (d) => `<path d="${d}" fill="none" stroke="#6b4a23" stroke-width="11" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#d6a866" stroke-width="5" stroke-dasharray="9 7" stroke-linecap="round"/>`;
-    const wheel = (x, y, r) => `<g><circle cx="${x}" cy="${y}" r="${r + 6}" fill="#3b2a18"/><circle cx="${x}" cy="${y}" r="${r}" fill="#8a6a3c" stroke="#2c1d0f" stroke-width="5"/><circle cx="${x}" cy="${y}" r="${r - 12}" fill="none" stroke="#c99a52" stroke-width="5"/>${[0, 60, 120].map((a) => `<line x1="${x + Math.cos(a * Math.PI / 180) * (r - 12)}" y1="${y + Math.sin(a * Math.PI / 180) * (r - 12)}" x2="${x - Math.cos(a * Math.PI / 180) * (r - 12)}" y2="${y - Math.sin(a * Math.PI / 180) * (r - 12)}" stroke="#5a4020" stroke-width="7"/>`).join('')}<circle cx="${x}" cy="${y}" r="11" fill="#e8c27a" stroke="#2c1d0f" stroke-width="4"/><circle cx="${x - 4}" cy="${y - 4}" r="3" fill="#fff6d8"/></g>`;
+    const rope = (d) => Paint.rope(d, 11);
+    const wheel = (x, y, r) => Paint.img('wheel', x - r - 6, y - r - 6, 2 * r + 12, 2 * r + 14);
     let g = '';
     // 천장 고리 + 고정도르래
-    g += `<path d="M${FIX[0]} 250 L${FIX[0]} ${FIX[1] - 50}" stroke="#3b2a18" stroke-width="12"/>`;
-    g += `<circle cx="${ANCH[0]}" cy="${ANCH[1] + 14}" r="16" fill="none" stroke="#b8893f" stroke-width="7"/>`;
+    g += Paint.rod(FIX[0], 250, FIX[0], FIX[1], 12);
+    g += Paint.img('eye', ANCH[0] - 24, ANCH[1] - 12, 48, 46, `transform="rotate(180 ${ANCH[0]} ${ANCH[1] + 11})"`);
     // 줄
     const into = `M${HUB[0]} ${HUB[1]} L${FIX[0] + 40} ${FIX[1] - 40} Q${FIX[0]} ${FIX[1] - 62} ${FIX[0] - 50} ${FIX[1]}`;
     if (moving) {
@@ -143,7 +143,7 @@
     // 추
     const wh = 300, ww = Math.round(wh * 124 / 372);
     img(b, game.src('props/weight_body.webp'), `position:absolute;left:${wx - ww / 2}px;top:${wTop + 8}px;width:${ww}px;height:${wh}px;transition:top 2.4s ease-in-out;pointer-events:none`);
-    if (moving) svg(b, `<line x1="${wx}" y1="${wTop - 38}" x2="${wx}" y2="${wTop + 16}" stroke="#3b2a18" stroke-width="9"/>${wheel(wx, wTop - 38, 44)}`);
+    if (moving) svg(b, `${wheel(wx, wTop - 38, 44)}${Paint.rod(wx, wTop - 38, wx, wTop + 20, 11)}`);
     if (f.lift) { cap(b, '추가 위로 올라갔어! 기계에 힘이 들어왔어.', 'left:420px;top:96px;width:760px'); return; }
     // 고르는 단추
     const card = document.createElement('div'); card.className = 'ct-card'; card.style.cssText = 'left:60px;top:240px;width:360px'; b.appendChild(card);
@@ -184,11 +184,7 @@
     if (!f.rail) f.rail = [];
     const b = box(container, 'ct-gear');
     // 레일 판 (헛도는 축 자리를 덮는 놋쇠 홈)
-    svg(b, `<defs><linearGradient id="ctbr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3b765"/><stop offset="0.5" stop-color="#a87a35"/><stop offset="1" stop-color="#6e4b1d"/></linearGradient></defs>
-      <rect x="548" y="388" width="494" height="114" rx="22" fill="#3b2812" opacity="0.5" transform="translate(6 8)"/>
-      <rect x="548" y="388" width="494" height="114" rx="22" fill="url(#ctbr)" stroke="#3b2812" stroke-width="5"/>
-      <rect x="566" y="436" width="458" height="18" rx="9" fill="#2a1a0a"/>
-      ${[572, 1018].map((x) => `<circle cx="${x}" cy="404" r="7" fill="#f3d28a" stroke="#3b2812" stroke-width="3"/><circle cx="${x}" cy="486" r="7" fill="#f3d28a" stroke="#3b2812" stroke-width="3"/>`).join('')}`);
+    img(b, game.src('props/railplate.webp'), 'position:absolute;left:548px;top:388px;width:494px;height:114px;pointer-events:none;filter:drop-shadow(5px 8px 5px rgba(0,0,0,.55))');
     // 레일 위 톱니
     let x = XC, dir = -1;
     const spinning = f.gearOk || GS.spin > Date.now();
@@ -268,8 +264,8 @@
       return;
     }
     // 칸 눈금
-    let ticks = '';
-    for (let k = 1; k <= 9; k++) ticks += `<line x1="${PIV[0] + 96}" y1="${PIV[1] + k * UNIT}" x2="${PIV[0] + 118}" y2="${PIV[1] + k * UNIT}" stroke="#f3d28a" stroke-width="4" stroke-linecap="round"/>${k % 2 === 0 ? `<circle cx="${PIV[0] + 128}" cy="${PIV[1] + k * UNIT}" r="4" fill="#f3d28a"/>` : ''}`;
+    let ticks = Paint.img('ruler', PIV[0] + 88, PIV[1] + 14, 46, 9 * UNIT + 28);
+    for (let k = 1; k <= 9; k++) ticks += `<path d="M${PIV[0] + 95} ${PIV[1] + k * UNIT}h${k % 2 ? 20 : 30}" stroke="#2a1604" stroke-width="4" stroke-linecap="round"/><path d="M${PIV[0] + 95} ${PIV[1] + k * UNIT + 3}h${k % 2 ? 20 : 30}" stroke="#ffe9ae" stroke-width="1.2" opacity=".7"/>`;
     svg(b, ticks);
     // 진자
     const T = f.pend ? period(4) : period(L);

@@ -597,7 +597,7 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 .ss-pend, .ss-ledger, .ss-relief, .ss-vise, .ss-cat, .ss-wall { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
 .ss-pend > svg, .ss-ledger > svg, .ss-relief > svg, .ss-cat > svg, .ss-wall > svg { position: absolute; left: 0; top: 0; pointer-events: none; }
 .ss-pend img, .ss-vise img, .ss-cat img, .ss-wall img { position: absolute; pointer-events: none; }
-.ss-btn { position: absolute; pointer-events: auto; font-size: 24px; padding: 0 10px; }
+.ss-btn { position: absolute; pointer-events: auto; font-size: 24px; padding: 0 18px; }
 .ss-cap { position: absolute; text-align: center; padding: 4px 0; border-radius: 18px; background: rgba(24, 14, 6, 0.8); font-family: var(--f-title); font-size: 26px; color: #fff1cf; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8), 0 0 10px rgba(0, 0, 0, 0.6); pointer-events: none; }
 .ss-tick { position: absolute; border: 0; background: none; padding: 0; cursor: var(--cursor); pointer-events: auto; text-align: right; }
 .ss-tick span { display: inline-block; min-width: 40px; margin-right: 4px; padding: 2px 6px; border-radius: 12px; font-family: var(--f-title); font-size: 26px; color: #fff6dc; background: rgba(30, 16, 6, 0.85); text-shadow: 0 1px 0 #000; }
@@ -692,7 +692,7 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 .ct-pagetext .ct-small { font-size: 22px; color: #5a3a18; }
 @keyframes ct-spin { to { transform: rotate(360deg); } }
 @keyframes ct-swing { 0%, 100% { transform: rotate(14deg); } 50% { transform: rotate(-14deg); } }
-@keyframes ct-beat { 0% { opacity: 1; transform: scale(1.12); } 18% { opacity: 0.35; transform: scale(1); } }
+@keyframes ct-beat { 0% { filter: brightness(1.35) drop-shadow(0 0 16px rgba(255, 226, 140, 0.95)); transform: scale(1.06); } 18% { filter: brightness(0.62); transform: scale(1); } }
 @keyframes ct-ring { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(9deg); } 60% { transform: rotate(-7deg); } }
 .obj.ct-ring { transform-origin: 50% 0; animation: ct-ring 0.7s ease-in-out; }
 .obj.ct-swingW { transform-origin: 50% 4%; animation: ct-swing 2.6s ease-in-out infinite; }
@@ -855,3 +855,12 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 .ss-spot { position: absolute; border: 0; background: none; pointer-events: auto; cursor: pointer; }
 .ss-stream { position: absolute; width: 13px; border-radius: 7px; background: linear-gradient(90deg, #6fb0ca, #e4f7ff 45%, #7fbdd6); z-index: 41; pointer-events: none; opacity: 0; animation: ssStream 1.25s linear; } @keyframes ssStream { 0%, 42% { opacity: 0; } 47%, 76% { opacity: 0.92; } 80%, 100% { opacity: 0; } }
 .ss-rule { position: absolute; box-sizing: border-box; padding: 9px 8px; background: #f6e8c4; border: 2px solid #6b4a24; border-radius: 4px; color: #3a2410; font-family: var(--f-body, inherit); font-size: 19px; line-height: 1.4; text-align: center; box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.3); pointer-events: none; } .ss-rule b { display: block; font-size: 24px; } .ss-rule hr { border: 0; border-top: 1.5px solid #b08b52; margin: 6px 8px; } .ss-rule u { text-decoration: none; font-weight: 700; color: #a5281b; }
+
+/* ── 4·5편 확대 화면 재질: 설명 띠는 종이, 단추와 판은 나무, 액자는 짜 맞춘 나무틀 ── */
+.ss-cap, .ts-cap, .mb-lid span, .mb-eye span { box-sizing: border-box; min-width: max-content; padding: 6px 26px 8px; border: 0; border-radius: 0; background: none; border-image: url('../assets/common/strip.webp') 22 fill / 18px / 3px stretch; color: #35200c; text-shadow: 0 1px 0 rgba(255, 246, 220, 0.8); filter: drop-shadow(0 4px 4px rgba(20, 10, 0, 0.4)); }
+.ts-cap { min-width: 0; padding: 12px 24px; }
+.ss-btn, .ts-ok, .gm-btn, .fi-write, .sg-btn { border: 0; border-radius: 0; background: none; box-shadow: none; border-image: url('../assets/common/btn.webp') 22 fill / 16px / 2px stretch; min-height: 58px; min-width: max-content; line-height: 1.1; font-family: var(--f-title); font-weight: 700; color: #1f0d02; text-shadow: 0 1px 0 rgba(255, 226, 170, 0.75); filter: drop-shadow(0 4px 3px rgba(20, 10, 0, 0.45)); }
+.ss-btn:hover, .ts-ok:hover, .gm-btn:hover, .fi-write:hover, .sg-btn:hover { background: none; filter: brightness(1.1) drop-shadow(0 4px 3px rgba(20, 10, 0, 0.45)); }
+.ss-btn:active, .ts-ok:active, .gm-btn:active, .fi-write:active, .sg-btn:active { transform: translateY(2px); }
+.ct-card, .ts-panel { border: 0; border-radius: 0; background: none; box-shadow: none; border-image: url('../assets/common/panel.webp') 40 fill / 34px / 4px stretch; filter: drop-shadow(0 9px 10px rgba(0, 0, 0, 0.5)); }
+.ct-beat { background: url('../assets/common/dialface.webp') center / 100% 100% no-repeat; box-shadow: none; width: 84px; height: 85px; left: 358px; top: 280px; }

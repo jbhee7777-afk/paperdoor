@@ -56,8 +56,7 @@
       const y = tickY(p.L) - 34;
       const big = swinging && p.L === sw, open = p.L === 7 && f.box7, spill = jam && p.L === f.pendTry;
       svg += `<g class="ss-swing ${big ? 'big' : swinging ? 'tiny' : ''}" style="transform-origin:${p.x}px 150px;animation-duration:${period(p.L)}s">
-        <path d="M${p.x} 152 L${p.x} ${y}" stroke="#a07a44" stroke-width="5" stroke-linecap="round"/>
-        <path d="M${p.x} 152 L${p.x} ${y}" stroke="#e2c48a" stroke-width="1.6" stroke-dasharray="3 5"/>
+        ${Paint.rope(`M${p.x} 152L${p.x} ${y + 3}`, 7)}
         <image href="${game.src(open || spill ? 'props/box_open.webp' : 'props/box_closed.webp')}" x="${p.x - 50}" y="${open || spill ? y - 60 : y}" width="100" height="${open || spill ? 118 : 59}"/>
       </g>`;
       svg += `<circle cx="${p.x}" cy="150" r="9" fill="url(#ssBrass)" stroke="#3a240c" stroke-width="2"/>`;
@@ -66,10 +65,8 @@
     // 흔들개 (무거운 놋쇠 추, 길이를 바꿀 수 있다)
     const sy = tickY(sw);
     svg += `<g class="ss-swing ${swinging ? 'swinger' : ''}" style="transform-origin:${SWX}px 150px;animation-duration:${period(sw)}s">
-      <path d="M${SWX} 150 L${SWX} ${sy}" stroke="url(#ssBrass)" stroke-width="9" stroke-linecap="round"/>
-      <path d="M${SWX - 3} 156 L${SWX - 3} ${sy - 30}" stroke="#fff3c4" stroke-width="2" opacity=".6"/>
-      <path d="M${SWX - 30} ${sy - 4} Q${SWX - 34} ${sy + 34} ${SWX} ${sy + 40} Q${SWX + 34} ${sy + 34} ${SWX + 30} ${sy - 4} Q${SWX} ${sy - 18} ${SWX - 30} ${sy - 4} Z" fill="url(#ssBob)" stroke="#3a240c" stroke-width="3"/>
-      <path d="M${SWX - 16} ${sy + 4} Q${SWX - 14} ${sy + 22} ${SWX - 2} ${sy + 28}" stroke="#fff6d6" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+      ${Paint.rod(SWX, 150, SWX, sy - 28, 9)}
+      <image href="${game.src('props/bob.webp')}" x="${SWX - 37}" y="${sy - 48}" width="74" height="119"/>
     </g><circle cx="${SWX}" cy="150" r="12" fill="url(#ssBrass)" stroke="#3a240c" stroke-width="2"/>`;
     // 흔들개 높이 표시선 (눈금 → 흔들개)
     svg += `<path d="M232 ${sy} L${SWX - 40} ${sy}" stroke="#fff1cf" stroke-width="2" stroke-dasharray="6 10" opacity=".55"/>`;
@@ -205,10 +202,8 @@
     const d = 70 + p * 19;
     const svg = `<svg viewBox="0 0 1600 900" width="1600" height="900" aria-hidden="true">
       <g class="ss-arm" style="transform-origin:${PIV[0]}px ${PIV[1]}px;animation-duration:${beat(p).toFixed(2)}s">
-        <path d="M${PIV[0]} ${PIV[1]} L${PIV[0]} ${PIV[1] - 236}" stroke="#5a3a12" stroke-width="8" stroke-linecap="round"/>
-        <path d="M${PIV[0]} ${PIV[1]} L${PIV[0]} ${PIV[1] - 236}" stroke="#e8c87a" stroke-width="3" stroke-linecap="round"/>
-        <path d="M${PIV[0] - 20} ${PIV[1] - d + 14} L${PIV[0] - 13} ${PIV[1] - d - 14} L${PIV[0] + 13} ${PIV[1] - d - 14} L${PIV[0] + 20} ${PIV[1] - d + 14} Z" fill="#c9962e" stroke="#3a240c" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M${PIV[0] - 9} ${PIV[1] - d - 8} L${PIV[0] - 12} ${PIV[1] - d + 9}" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/>
+        ${Paint.rod(PIV[0], PIV[1], PIV[0], PIV[1] - 236, 6)}
+        ${Paint.img('slug', PIV[0] - 24, PIV[1] - d - 15, 48, 30)}
       </g><circle cx="${PIV[0]}" cy="${PIV[1]}" r="10" fill="#d6a94a" stroke="#3a240c" stroke-width="3"/></svg>`;
     b.insertAdjacentHTML('beforeend', svg);
     const arm = b.querySelector('.ss-arm');
@@ -270,9 +265,9 @@
       const slack = Math.max(0, STRING - dist), s = Math.sqrt((3 * dist * slack) / 8);
       const mx = (hx + HOLE[0]) / 2, cy = Math.min(1560 - (hy + 24 + HOLE[1]) / 2, (hy + 24 + HOLE[1]) / 2 + 2 * s);
       const c = slack < 5 ? `M${HOLE[0]} ${HOLE[1]} L${hx} ${hy + 24}` : `M${HOLE[0]} ${HOLE[1]} Q${mx} ${cy} ${hx} ${hy + 24}`;
-      svg += `<path d="${c}" fill="none" stroke="#3a2412" stroke-width="5"/><path d="${c}" fill="none" stroke="#e9dcc0" stroke-width="2.2"/>`;
+      svg += `${Paint.rope(c, 5)}`;
     } else {
-      svg += `<path d="M${HOLE[0]} ${HOLE[1]} q-60 70 -170 110" fill="none" stroke="#3a2412" stroke-width="5"/><path d="M${HOLE[0]} ${HOLE[1]} q-60 70 -170 110" fill="none" stroke="#e9dcc0" stroke-width="2.2"/>`;
+      svg += `${Paint.rope(`M${HOLE[0]} ${HOLE[1]} q-60 70 -170 110`, 5)}`;
     }
     svg += '</svg>';
     b.insertAdjacentHTML('afterbegin', svg);

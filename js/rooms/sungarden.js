@@ -42,7 +42,7 @@
     const b = box(container, 'ng-pond');
     const st = f.hose || 'coil';
     if (f.drained) {
-      svg(b, '<path d="M300 600 C 420 380, 700 360, 820 470 S 1050 640, 1180 640" fill="none" stroke="#2f5a2a" stroke-width="20" stroke-linecap="round"/><path d="M300 600 C 420 380, 700 360, 820 470 S 1050 640, 1180 640" fill="none" stroke="#5f9a48" stroke-width="10" stroke-linecap="round"/>');
+      svg(b, Paint.hose('M300 545 C 420 380, 700 330, 820 440 S 1010 520, 1130 566', 21) + '<g fill="none" stroke="#d8eef0" stroke-linecap="round"><ellipse cx="300" cy="543" rx="24" ry="8" stroke-width="3" opacity=".85"/><ellipse cx="300" cy="545" rx="44" ry="14" stroke-width="2" opacity=".45"/></g>' + Paint.img('nozzle', 1108, 548, 44, 64, 'transform="rotate(-52 1130 556)"'));
       cap(b, '연못 물이 호스를 타고 물통으로 다 넘어갔어.', 'left:540px;top:120px');
       return;
     }
@@ -50,9 +50,8 @@
       img(b, game.src('props/hose.webp'), 'position:absolute;left:470px;top:740px;width:240px;height:94px;pointer-events:none');
     } else {
       const d = 'M300 540 C 380 380, 640 330, 720 420 S 780 520, 800 560';
-      svg(b, `<path d="${d}" fill="none" stroke="#2f5a2a" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#6aa852" stroke-width="12" stroke-linecap="round"/>`
-        + `<path d="${d}" fill="none" stroke="#bfe6ff" stroke-width="4" stroke-dasharray="10 14" opacity="0.8"/>`
-        + (st === 'covered' ? '<ellipse cx="802" cy="566" rx="30" ry="22" fill="#e8b98f" stroke="#7a4b2a" stroke-width="4"/><path d="M786 560 q16 -10 32 0" stroke="#7a4b2a" stroke-width="3" fill="none"/>' : '<circle cx="800" cy="562" r="13" fill="#c9a443" stroke="#5a431a" stroke-width="4"/>'));
+      const drop = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -11 Q9 1 0 9 Q-9 1 0 -11Z" fill="#9fd6ea" stroke="#22485a" stroke-width="2"/><path transform="translate(${x} ${y}) scale(${s})" d="M-2.6 2 Q-3 4.6 -.6 5.6" fill="none" stroke="#fff" stroke-width="1.6"/>`;
+      svg(b, Paint.hose(d, 22) + '<g fill="none" stroke="#d8eef0" stroke-linecap="round"><ellipse cx="300" cy="543" rx="24" ry="8" stroke-width="3" opacity=".85"/><ellipse cx="300" cy="545" rx="44" ry="14" stroke-width="2" opacity=".45"/></g>' + Paint.img('nozzle', 778, 548, 46, 67) + (st === 'covered' ? '' : drop(802, 632, 1) + drop(797, 664, 0.8) + drop(804, 690, 0.6)));
       cap(b, st === 'covered' ? '호스 속에 물이 가득, 끝은 엄지로 꽉 막았어.' : '호스 속까지 물이 가득 찼어.', 'left:540px;top:120px');
     }
     const jammed = () => {
@@ -106,10 +105,8 @@
     svg(b, `<g opacity="0.75" stroke="#7a5528" stroke-width="4" fill="none"><circle cx="${sx}" cy="${sy + 8}" r="13"/>${[0, 45, 90, 135, 180, 225, 270, 315].map((d) => { const r = d * Math.PI / 180; return `<line x1="${sx + Math.cos(r) * 19}" y1="${sy + 8 + Math.sin(r) * 19}" x2="${sx + Math.cos(r) * 27}" y2="${sy + 8 + Math.sin(r) * 27}"/>`; }).join('')}</g>`);
     if (!f.pointerIn) { cap(b, '가운데 홈이 비었어. 바늘이 꽂혀 있던 자리야.', 'left:40px;top:130px'); return; }
     const [tx, ty] = tickXY(4, 0.9);
-    svg(b, `<polygon points="692,362 910,362 ${tx},${ty}" fill="#2b1d10" opacity="0.38"/>`
-      + '<polygon points="680,362 912,362 912,236" fill="#c9a443" stroke="#5a431a" stroke-width="5" stroke-linejoin="round"/>'
-      + '<polygon points="700,356 900,356 900,262" fill="none" stroke="#f3dc8a" stroke-width="3" opacity="0.8"/>'
-      + '<rect x="676" y="358" width="240" height="12" rx="4" fill="#8a6a2a"/>');
+    svg(b, `<defs><filter id="ngsh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs><polygon points="700,362 906,362 ${tx},${ty}" fill="#3a2008" opacity="0.5" filter="url(#ngsh)"/>`);
+    img(b, game.src('props/pointer.webp'), 'position:absolute;left:676px;top:186px;width:242px;height:188px;pointer-events:none');
     if (f.time4) { cap(b, '그림자는 4시를 가리켜. 정원은 4시에 멈췄어.', 'left:40px;top:130px'); return; }
     cap(b, '정원이 멈춘 시각은 몇 시일까? 그 눈금을 눌러 봐.', 'left:40px;top:130px');
     for (let h = 1; h <= 12; h++) {
@@ -142,14 +139,14 @@
     const n = f.bobGot ? MARK : (f.pours || 0);
     const y = levelY(n);
     let g = '';
-    TUBES.forEach((t) => { if (n > 0) g += `<rect x="${t.x}" y="${y}" width="${t.w}" height="${FLOOR - y}" fill="#7fc4e8" opacity="0.45"/><line x1="${t.x}" y1="${y}" x2="${t.x + t.w}" y2="${y}" stroke="#e8f8ff" stroke-width="3" opacity="0.9"/>`; });
+    TUBES.forEach((t) => { if (n > 0) g += Paint.img('water', t.x, y, t.w, FLOOR - y, 'opacity="0.82"') + `<ellipse cx="${t.x + t.w / 2}" cy="${y + 1}" rx="${t.w / 2}" ry="${Math.max(3, t.w * 0.07)}" fill="#d9f1f4" opacity="0.8"/>`; });
     // 가는 관: 놋쇠 뚜껑, 꽃 표시, 나무 뜨개
     const mk = levelY(MARK);
-    g += `<rect x="506" y="222" width="74" height="24" rx="6" fill="#c9a443" stroke="#5a431a" stroke-width="4"/><circle cx="543" cy="222" r="7" fill="#8a6a2a"/>`;
+    g += Paint.img('slug', 508, 212, 70, 36);
     g += `<line x1="516" y1="${mk}" x2="570" y2="${mk}" stroke="#8a2a3a" stroke-width="3" stroke-dasharray="6 5"/>`;
-    g += `<g transform="translate(478 ${mk})" fill="#d4566a" stroke="#6a1f2a" stroke-width="2">${[0, 72, 144, 216, 288].map((d) => { const r = (d - 90) * Math.PI / 180; return `<circle cx="${Math.cos(r) * 10}" cy="${Math.sin(r) * 10}" r="8"/>`; }).join('')}<circle r="6" fill="#f2c94c"/></g>`;
+    g += `<image href="${game.src('props/stoneflower.webp')}" x="454" y="${mk - 27}" width="52" height="55"/>`;
     const fy = (n > 0 ? y : FLOOR) - 24;
-    g += `<rect x="524" y="${fy}" width="38" height="24" rx="5" fill="#a9733f" stroke="#4a2c14" stroke-width="3"/><line x1="530" y1="${fy + 12}" x2="556" y2="${fy + 12}" stroke="#4a2c14" stroke-width="2"/>`;
+    g += Paint.img('cork', 529, fy - 18, 28, 52);
     svg(b, g);
     if (f.bobGot) { cap(b, '꽃 표시까지 물이 찼어. 받침돌 서랍이 열려 있어.', 'left:560px;top:110px'); return; }
     cap(b, '가는 관 꽃 표시까지 물이 차야 한대.', 'left:580px;top:110px');
@@ -186,12 +183,12 @@
       const id = 'hgc' + cx;
       return `<clipPath id="${id}"><path d="${path}"/></clipPath>`
         + `<path d="${path}" fill="#dff3ff" opacity="0.28" stroke="#fff" stroke-width="3"/>`
-        + `<g clip-path="url(#${id})"><rect x="${cx - w}" y="${mid - 6 - th}" width="${2 * w}" height="${th}" fill="#e0b25c"/><rect x="${cx - w}" y="${bot - bh}" width="${2 * w}" height="${bh}" fill="#e0b25c"/>`
+        + `<g clip-path="url(#${id})"><image href="${Paint.url('sand')}" x="${cx - w}" y="${mid - 6 - th}" width="${2 * w}" height="${th}" preserveAspectRatio="xMidYMin slice"/><path d="M${cx - w} ${bot + 2} V${bot - bh * 0.72} Q${cx - w * 0.4} ${bot - bh * 0.95} ${cx} ${bot - bh * 1.12} Q${cx + w * 0.4} ${bot - bh * 0.95} ${cx + w} ${bot - bh * 0.72} V${bot + 2}Z" fill="url(#ngsand)" stroke="#8a5f22" stroke-width="${bh > 1 ? 2 : 0}"/>`
         + (flowing ? `<rect x="${cx - 2}" y="${mid - 4}" width="4" height="${bot - mid - bh + 4}" fill="#d9a548"/>` : '') + '</g>'
         + `<path d="${path}" fill="none" stroke="#6b4a2a" stroke-width="3" opacity="0.6"/>`;
     };
     const d = b.querySelector('.ng-hgsvg');
-    if (d) d.querySelector('svg').innerHTML = glass(480, HG.A, 62) + glass(1120, HG.B, 46);
+    if (d) d.querySelector('svg').innerHTML = `<defs><pattern id="ngsand" width="220" height="160" patternUnits="userSpaceOnUse"><image href="${Paint.url('sand')}" width="220" height="160"/></pattern></defs>` + glass(480, HG.A, 62) + glass(1120, HG.B, 46);
     const w = b.querySelector('.ng-can');
     if (w) w.style.display = HG.water != null ? 'block' : 'none';
   }
@@ -266,7 +263,7 @@
       const s = document.createElement('div'); s.className = 'ng-sw';
       const h = len * UNIT;
       s.style.cssText = `left:${x - 60}px;top:345px;width:120px;height:${h + 30}px;animation-duration:${period(len) / 2}s`;
-      s.innerHTML = `<svg width="120" height="${h + 30}" viewBox="0 0 120 ${h + 30}"><path d="M60 0 L14 ${h} M60 0 L106 ${h}" stroke="#8a6a3a" stroke-width="5" fill="none"/><path d="M60 0 L14 ${h} M60 0 L106 ${h}" stroke="#d8b878" stroke-width="2" fill="none" stroke-dasharray="4 5"/><rect x="4" y="${h - 4}" width="112" height="20" rx="5" fill="#b07a3e" stroke="#4a2c14" stroke-width="3"/></svg>`;
+      s.innerHTML = `<svg width="120" height="${h + 40}" viewBox="0 0 120 ${h + 40}">${Paint.rope(`M60 0L16 ${h}`, 7)}${Paint.rope(`M60 0L104 ${h}`, 7)}${Paint.img('seat', 0, h - 12, 120, 33)}</svg>`;
       b.appendChild(s);
       cap(b, label, `left:${x + 70}px;top:${345 + h - 4}px`);
     };

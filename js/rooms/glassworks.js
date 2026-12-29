@@ -58,6 +58,11 @@
   /* ── 팔레트 (zoom/palette: 우물 여섯) ── */
   const WELLS = [[487, 253], [743, 187], [1010, 220], [370, 423], [493, 563], [773, 563]];
   const mixOf = (w) => { const k = ['B', 'R', 'Y'].filter((c) => w.includes(c)).join(''); return { R: 'R', Y: 'Y', B: 'B', RY: 'O', BY: 'G', BR: 'V', BRY: 'N' }[k] || null; };
+  // 우묵한 칸에 고인 물감: 울퉁불퉁한 가장자리, 붓으로 저은 자국, 젖은 반사광
+  const paint = (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M-94 -2C-96 -34 -58 -57 -8 -56C46 -58 92 -38 95 -6C97 28 58 53 6 55C-46 58 -91 34 -94 -2Z" fill="${c}" stroke="#241a12" stroke-width="3" stroke-opacity=".7"/>`
+    + '<path d="M-92 -4C-92 -34 -54 -55 -6 -54C44 -55 88 -37 92 -8C70 -34 36 -42 -4 -41C-44 -42 -76 -28 -92 -4Z" fill="#1c120a" opacity=".34"/>'
+    + '<g fill="none" stroke-linecap="round"><path d="M-62 12C-52 -22 40 -30 56 2C62 26 -18 36 -28 14C-30 0 22 -6 26 8" stroke="#fff" stroke-width="7" opacity=".2"/><path d="M-70 18C-58 42 30 48 70 18M-48 -14C-20 -34 40 -30 64 -10" stroke="#1c120a" stroke-width="4" opacity=".2"/><path d="M-66 6C-58 -16 -40 -24 -22 -27M-10 -29l9 -1" stroke="#fff" stroke-width="6" opacity=".72"/><path d="M40 40q22 -6 34 -20" stroke="#fff" stroke-width="3.4" opacity=".5"/></g>'
+    + '<path d="M58 -48c10 -8 22 -6 24 2c2 9 -12 13 -20 9z" fill="' + c + '" stroke="#241a12" stroke-width="2.4" stroke-opacity=".6"/></g>';
   const PAL = { brush: null, piece: null };
   function paletteWidget(container, api, game) {
     const f = api.flags;
@@ -65,7 +70,7 @@
     if (!f.pc) f.pc = {};
     const b = box(container, 'ng-pal');
     let g = '';
-    f.wells.forEach((w, i) => { const c = mixOf(w); if (c) g += `<ellipse cx="${WELLS[i][0]}" cy="${WELLS[i][1] + 8}" rx="92" ry="56" fill="${HEX[c]}" opacity="0.92"/><ellipse cx="${WELLS[i][0] - 26}" cy="${WELLS[i][1] - 10}" rx="26" ry="10" fill="#fff" opacity="0.28"/>`; });
+    f.wells.forEach((w, i) => { const c = mixOf(w); if (c) g += paint(WELLS[i][0], WELLS[i][1] + 8, HEX[c]); });
     svg(b, g);
     // 물감 단지 셋
     [['R', 'pot_r', '빨강'], ['Y', 'pot_y', '노랑'], ['B', 'pot_b', '파랑']].forEach(([c, im, nm], i) => {
@@ -137,7 +142,7 @@
       const p = document.createElement('div'); p.className = 'gw-piece'; p.style.cssText = 'left:765px;top:330px'; p.innerHTML = chipSvg(f, 'banana'); b.appendChild(p);
     }
     [['R', 'fl_r', '빨간'], ['G', 'fl_g', '초록'], ['B', 'fl_b', '파란']].forEach(([c, im, nm], i) => {
-      const h = hot(b, `${nm} 손전등`, `left:${430 + i * 270}px;top:600px;width:200px;height:110px` + (f.lit[c] ? ';filter:drop-shadow(0 0 14px #fff6a0)' : ''), () => {
+      const h = hot(b, `${nm} 손전등`, `left:${430 + i * 270}px;top:648px;width:200px;height:110px` + (f.lit[c] ? ';filter:brightness(1.18) drop-shadow(0 0 7px rgba(255,246,190,.8))' : ''), () => {
         const t = left(f.jamScr);
         if (t > 0) { say(api, `조각이 뜨거워. 식을 때까지 기다려… ${t}초`); return; }
         f.lit[c] = !f.lit[c]; api.sfx('tap'); game.save();
@@ -235,7 +240,7 @@
       const d = tr.pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
       g += `<path d="${d}" fill="none" stroke="${rgb}" stroke-width="22" opacity="0.35" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${rgb}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
-    if (f.doorOpen) g += '<circle cx="1420" cy="413" r="60" fill="rgb(255,40,40)" opacity="0.45"/>';
+    if (f.doorOpen) g += '<defs><radialGradient id="gwRub"><stop offset=".35" stop-color="#ff5a48" stop-opacity=".55"/><stop offset="1" stop-color="#ff4a3a" stop-opacity="0"/></radialGradient></defs><circle cx="1420" cy="413" r="118" fill="url(#gwRub)"/>' + Paint.img('ruby', 1366, 358, 108, 110);
     MIRRORS.forEach(([c, r], i) => {
       const ang = [0, -45, 90, 45][f.mir[i]];
       // 놋쇠 받침 위의 납작한 거울 (위에서 본 모습): 받침 그림자·테·나사, 거울 유리의 반사광과 연필 빗금
@@ -252,7 +257,7 @@
       f.mir[i] = (f.mir[i] + 1) % 4; api.sfx('tap'); game.save(); check(); railWidget(container, api, game);
     }));
     [['R', 'fl_r', '빨간'], ['G', 'fl_g', '초록'], ['B', 'fl_b', '파란']].forEach(([k, im, nm], i) => {
-      const h = hot(b, `빛길 ${nm} 손전등`, `left:60px;top:${250 + i * 100}px;width:170px;height:92px` + (f.src[k] ? ';filter:drop-shadow(0 0 14px #fff6a0)' : ';opacity:0.8'), () => {
+      const h = hot(b, `빛길 ${nm} 손전등`, `left:60px;top:${250 + i * 100}px;width:170px;height:92px` + (f.src[k] ? ';filter:brightness(1.18) drop-shadow(0 0 7px rgba(255,246,190,.8))' : ';opacity:0.8'), () => {
         const t = left(f.jamRail);
         if (t > 0) { say(api, `수정이 차갑게 식는 중이야… ${t}초`); return; }
         f.src[k] = !f.src[k]; api.sfx('tap'); game.save(); check(); railWidget(container, api, game);

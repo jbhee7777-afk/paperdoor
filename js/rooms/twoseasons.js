@@ -152,12 +152,12 @@
   function planksWidget(c, api) {
     const b = box(c, 'ts-planks'), w = win(api.s);
     for (let n = 2; n <= 10; n++) hot(b, `널빤지 (아래에서 ${n}번째)`, `left:${w ? 660 : 640}px;top:${PL[n] + 5}px;width:${n > 9 ? 700 : 410}px;height:${PL[n - 1] - PL[n] - 10}px;`, () => { plankClick(api, n); api.render(); });
-    if (w && api.flags.plank) add(b, 'ts-hole', `left:700px;top:${PL[MINE] + 8}px;width:250px;height:${PL[MINE - 1] - PL[MINE] - 16}px;`);
+    if (w && api.flags.plank) add(b, 'ts-svg', 'left:676px;top:462px;width:298px;height:84px;', `<img src="${api.game.src('props/plankhole.webp')}" alt="">`);
     if (!w) {
       const y1 = (PL[MINE] + PL[MINE - 1]) / 2, y2 = (PL[OTHER] + PL[OTHER - 1]) / 2;
-      const tag = (y, inner) => `<path d="M592 ${y - 30} l74 -3 l3 62 l-76 2 Z" fill="#fbf0d2" stroke="#3a1c0a" stroke-width="4" stroke-linejoin="round"/>${inner}`;
-      const line = (y, c) => `<path d="M540 ${y} q24 6 54 -1" fill="none" stroke="#fbf0d2" stroke-width="13" stroke-linecap="round"/><path d="M540 ${y} q24 6 54 -1" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`;
-      add(b, 'ts-marks', 'left:480px;top:340px;width:200px;height:240px;', `<svg viewBox="480 340 200 240" width="200" height="240">${line(y1, '#a8402f')}${line(y2, '#4d6a8a')}${tag(y1, `<g transform="translate(628 ${y1 + 3}) scale(1.15)" stroke="#3a1c0a" stroke-width="3" fill="#a8642c"><path d="M-20 12 L-22 -2 L-14 -4 L-12 -16 L-4 -10 L2 -20 L8 -10 L17 -14 L17 -2 Q26 4 22 12 Z"/><circle cx="14" cy="3" r="2.5" fill="#1c0d04" stroke="none"/></g>`)}${tag(y2, `<g transform="translate(629 ${y2})" stroke="#9a948c" stroke-width="9" stroke-linecap="round" opacity=".7"><path d="M-22 6 L16 -10 M-16 15 L24 -3 M-22 -6 L2 -16"/></g>`)}</svg>`);
+      const tag = (y, inner) => Paint.img('tag', 0, 0, 62, 134, `transform="translate(548 ${y + 31}) rotate(-90) translate(0 0)"`).replace('translate(0 0)', 'translate(0 0) scale(1 1)') + inner;
+      const line = (y, c) => Paint.rope(`M534 ${y}q11 5 24 -1`, 8) + `<path d="M534 ${y}q11 5 24 -1" fill="none" stroke="${c}" stroke-width="8" opacity=".62"/>`;
+      add(b, 'ts-marks', 'left:480px;top:340px;width:220px;height:240px;', `<svg viewBox="480 340 220 240" width="220" height="240">${line(y1, '#a8402f')}${line(y2, '#4d6a8a')}${tag(y1, `<g transform="translate(634 ${y1 + 3}) scale(1.1)" stroke="#3a1c0a" stroke-width="3" fill="#a8642c"><path d="M-20 12 L-22 -2 L-14 -4 L-12 -16 L-4 -10 L2 -20 L8 -10 L17 -14 L17 -2 Q26 4 22 12 Z"/><circle cx="14" cy="3" r="2.5" fill="#1c0d04" stroke="none"/></g>`)}${tag(y2, `<g transform="translate(634 ${y2})" stroke="#9a948c" stroke-width="9" stroke-linecap="round" opacity=".7"><path d="M-22 6 L16 -10 M-16 15 L24 -3 M-22 -6 L2 -16"/></g>`)}</svg>`);
       hot(b, '고슴도치 표시', `left:590px;top:${y1 - 34}px;width:74px;height:66px;`, () => { say(api, '고슴도치 그림 옆에 금이 그어져 있어. 도담의 키야! 바로 뒤 널빤지는 아래에서 몇 번째지?', 5600, { note: '도담의 키 표시 (여름)' }); });
       hot(b, '문질러 지운 표시', `left:590px;top:${y2 - 34}px;width:74px;height:66px;`, () => { say(api, '도담보다 조금 더 높은 금. 옆의 그림은 누가 문질러 지웠어. …친구가 한 명 더 있었구나.', 5600, { note: '지워진 표시' }); });
     }
@@ -176,7 +176,7 @@
     for (let n = 0; n < RINGS; n++) g += `<path d="${path(edge(n), 1)}" fill="${on.includes(n + 1) ? '#e88f4a' : n % 2 ? '#dba868' : '#e3b577'}" stroke="none"/>`;
     g += `<path d="${path(edge(RINGS), 1)}" fill="#c98d4e"/>`;
     for (let n = 1; n <= RINGS; n++) g += `<path d="${path(edge(n), 1)}" fill="none" stroke="#6d3c17" stroke-width="3.4" opacity=".9"/><path d="${path(edge(n) + 0.007, 1)}" fill="none" stroke="#8d5526" stroke-width="2.4" opacity=".35"/>`;
-    g += '<path d="M459 477 L520 300 M459 477 L300 560 M459 477 L560 640" stroke="#7a4a20" stroke-width="2.5" opacity=".45" fill="none"/>';
+    g += `<image href="${api.game.src('props/ringgrain.webp')}" x="${cx - rx}" y="${cy - ry}" width="${rx * 2}" height="${ry * 2}" preserveAspectRatio="none"/>`; // 나뭇결·갈라진 금
     const d = add(b, 'ts-ringsvg', 'inset:0;', `<svg viewBox="0 0 1600 900" width="1600" height="900">${g}</svg>`);
     const s = d.querySelector('svg'); s.setAttribute('role', 'button'); s.setAttribute('aria-label', '나이테');
     s.onclick = (e) => {
@@ -211,6 +211,10 @@
       api.save(); api.render();
     }, 'plain-btn ts-ok').textContent = '서랍 당기기';
   }
+
+  // 금을 따라 스며든 물: 어두운 테 · 맑은 물 · 반짝임
+  const CR = ['M12 14C18 24 26 28 32 34C44 42 58 48 66 60C70 68 68 78 62 90', 'M115 128C114 146 116 164 110 176C102 190 84 196 78 208C72 222 74 238 70 250C76 262 80 272 82 282', 'M70 250C62 262 44 268 30 280'];
+  const WET = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 285" width="260" height="570" fill="none" stroke-linecap="round" stroke-linejoin="round">${CR.map((d) => `<path d="${d}" stroke="#16323e" stroke-width="9" opacity=".75"/><path d="${d}" stroke="#5fa9c4" stroke-width="5.4"/><path d="${d}" stroke="#d6f2fa" stroke-width="1.8" stroke-dasharray="9 13 3 17" transform="translate(-1 -1)"/>`).join('')}<path d="M62 90C60 104 54 112 54 120" stroke="#5fa9c4" stroke-width="3" opacity=".7"/></svg>`);
 
   /* ── 돌 상자와 창 ── */
   function split(api) {
@@ -419,7 +423,7 @@
         objects: [
           { id: 'splitZ', img: 'props/box_split_z.webp', x: 592, y: 520, w: 592, h: 380, show: (s) => !!F(s).split },
           { id: 'snowB', img: '', x: 180, y: 0, w: 850, h: 265, cls: 'ts-snow' },
-          { id: 'wetB', img: '', x: 905, y: 560, w: 26, h: 230, cls: 'ts-wet', show: (s) => F(s).wet && !F(s).split },
+          { id: 'wetB', img: WET, x: 850, y: 545, w: 130, h: 285, show: (s) => F(s).wet && !F(s).split },
           H('winB', [180, 30, 850, 235], '창문', null, { click: westWindow, use: { winkey: (api) => { api.flags.winOpen = true; api.take('winkey'); api.sfx('unlock'); say(api, '딸깍! 창 자물쇠가 풀렸어. 이제 창을 열 수 있어.'); } } }),
           H('boxB', [612, 540, 556, 340], '금이 간 돌 상자', null, { click: boxClick, use: { jug: pour }, wrong: '두드리고 긁어도 꿈쩍도 안 해.' }),
         ],

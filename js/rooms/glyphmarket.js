@@ -61,7 +61,7 @@
     const w = bw(rows), h = bh(rows), t = tail == null ? w / 2 : tail;
     return uri(w, h + 20, `<path d="M14 5 Q${w / 2} 1 ${w - 14} 5 Q${w - 4} 6 ${w - 5} 18 V${h - 14} Q${w - 5} ${h - 3} ${w - 16} ${h - 4} H${t + 16} L${t} ${h + 16} L${t - 12} ${h - 4} H16 Q4 ${h - 3} 5 ${h - 14} V18 Q4 6 14 5Z" fill="#fff6dd" stroke="#2b1608" stroke-width="4" stroke-linejoin="round"/>` + lines(f, rows, 14, 14));
   };
-  const plate = (f, row) => { const w = row.length * CW + 20; return uri(w, 78, `<path d="M4 5 L${w - 5} 3 L${w - 3} 74 L3 76 Z" fill="#e2b878" stroke="#2b1608" stroke-width="4"/>` + lines(f, [row], 10, 8)); };
+  const plate = (f, row) => { const w = row.length * CW + 20; return uri(w, 78, '' + lines(f, [row], 10, 8)); };
   const board = (f, row) => uri(row.length * CW + 4, 72, `<rect x="0" y="${row.some((g) => known(f, g)) ? 46 : 99}" width="${row.length * CW + 4}" height="25" rx="7" fill="#3a1c0a" opacity=".82"/>` + lines(f, [row], 2, 0, '#fff0c8')); // 간판 나무에 바로 새긴 글씨
 
   /* ── 수첩에 옮겨 적기 ── */
@@ -96,8 +96,8 @@
       }, 'gm-word' + (m[g] === w ? ' on' : '')).textContent = w;
     });
   }
-  const BOOKIMG = uri(120, 110, `<path d="M8 20 Q34 8 60 22 Q86 8 112 20 V94 Q86 84 60 98 Q34 84 8 94 Z" fill="#8a3f22" stroke="#2b1608" stroke-width="5" stroke-linejoin="round"/><path d="M15 18 Q38 8 60 22 V90 Q38 78 15 86 Z M105 18 Q82 8 60 22 V90 Q82 78 105 86 Z" fill="#fdeecb" stroke="#2b1608" stroke-width="3"/>${mark('flower', 22, 30, 30, '#2b1608', 11)}${mark('house', 68, 32, 30, '#2b1608', 11)}`);
-  const bookObj = (v) => ({ id: 'book_' + v, x: 92, y: 768, w: 116, h: 106, img: BOOKIMG, label: '기호 수첩', cls: 'gm-bookbtn', show: (s) => !!F(s).book, zoom: 'book', wrong: '수첩에는 안 써도 돼.' });
+  const BOOKIMG = 'props/bookicon.webp';
+  const bookObj = (v) => ({ id: 'book_' + v, x: 78, y: 774, w: 150, h: 94, img: BOOKIMG, label: '기호 수첩', cls: 'gm-bookbtn', show: (s) => !!F(s).book, zoom: 'book', wrong: '수첩에는 안 써도 돼.' });
 
   /* ── 재잘: 몸짓 대화 ── */
   const JJ = [
@@ -130,9 +130,11 @@
     }
     say(api, '갈고리에 걸었어. 네 개를 다 걸면 가게에서 대답해 줄 것 같아.');
   }
+  // 갈고리에 걸린 모습: [너비, 높이, 고리까지 거리, 그림] (걸이 고리가 그림 맨 위에 있다)
+  const HUNG = { bucket: [94, 116, 46, 'props/hung_bucket.webp'], pan: [92, 118, 43, 'props/hung_pan.webp'], pine: [148, 122, 70, 'props/hung_pine.webp'], net: [160, 124, 80, 'props/hung_net.webp'] };
   const signObjs = SIGN.flatMap((g, i) => [
     { id: 'sg' + i, x: SX[i] - 88, y: 251, w: 176, h: 84, img: (s) => board(F(s), g), cls: 'ts-fit', hit: [SX[i] - 105, 245, 210, 92], label: NM[i] + ' 가게 간판', click: (api) => { see(api, NM[i] + ' 가게 간판', g); api.sfx('tap'); say(api, api.flags.open ? ['물이 있는 집, 우물! 두레박 가게야.', '불이 있는 집, 부엌! 냄비와 팬 가게야.', '나무가 많은 곳, 숲! 솔가지 가게야.', '물이 많은 곳, 바다! 그물 가게야.'][i] : '간판에 두 글자가 나란히 붙어 있어. 합쳐서 한 낱말일까?'); } },
-    { id: 'hk' + i + 'i', x: SX[i] - 48, y: 372, w: 96, h: 96, img: (s) => IT(hung(F(s))[i]), cls: 'ts-fit', show: (s) => !F(s).open && !!hung(F(s))[i] },
+    ...NEED.map((k) => ({ id: 'hk' + i + k, x: SX[i] - HUNG[k][2], y: 366, w: HUNG[k][0], h: HUNG[k][1], img: HUNG[k][3], show: (s) => !F(s).open && hung(F(s))[i] === k })),
     H('hk' + i, [SX[i] - 60, 345, 120, 125], NM[i] + ' 가게 갈고리', null, { show: (s) => !F(s).open, click: (api, n) => { const h = hung(api.flags); if (h[i]) { api.give(h[i], n); h[i] = null; say(api, '도로 내렸어.'); } else say(api, '빈 갈고리. 간판에 어울리는 물건을 걸라는 걸까?'); }, use: Object.fromEntries(NEED.map((k) => [k, (api) => hang(api, i, k)])), wrong: '갈고리에 걸 만한 물건이 아니야.' }),
   ]);
   const NAME = { bucket: '물 양동이', pan: '프라이팬', pine: '솔가지', net: '그물' };
@@ -189,7 +191,7 @@
   };
 
   /* ── 막대 인형극 ── */
-  const FL = '<svg viewBox="0 0 60 80" width="60" height="80"><path d="M30 34 V76 M30 58 L16 50" stroke="#2d5a2a" stroke-width="6" fill="none" stroke-linecap="round"/><g fill="#fff3dc" stroke="#2b1608" stroke-width="3"><circle cx="30" cy="11" r="9"/><circle cx="14" cy="22" r="9"/><circle cx="46" cy="22" r="9"/><circle cx="20" cy="38" r="9"/><circle cx="40" cy="38" r="9"/></g><circle cx="30" cy="26" r="8" fill="#eaa53a" stroke="#2b1608" stroke-width="3"/></svg>';
+  const FL = `<img src="assets/rooms/glyphmarket/props/lily.webp" alt="" style="width:92px;height:70px;display:block">`;
   const PLAY = [
     { n: '첫째 이야기', s: [ // m: 생쥐 x, g: 염소 x, who: 말하는 인형, f: 꽃 임자
       { m: 480, g: 930, f: 'm', t: '막이 올랐어. 생쥐 인형과 염소 인형이 인사해. (다음 장면을 눌러요)' },
@@ -229,13 +231,13 @@
   const PRICE = [1, 1, 2], nuts = (v) => v[0] * 16 + v[1] * 4 + v[2], COUNT = nuts(PRICE);
   function countWidget(c, api) {
     const b = box(c, 'gm-count'), f = api.flags, n = f.nutN || 0;
-    const bead = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.12}" fill="#c4502e" stroke="#2b1608" stroke-width="${r / 7}"/><ellipse cx="${x - r * 0.3}" cy="${y - r * 0.4}" rx="${r * 0.3}" ry="${r * 0.22}" fill="#ffb58c" opacity=".8"/>`;
-    const nut = (x, y) => `<circle cx="${x}" cy="${y}" r="13" fill="#b9793a" stroke="#2b1608" stroke-width="3"/><path d="M${x} ${y - 12} Q${x + 5} ${y} ${x} ${y + 12}" stroke="#5a3010" stroke-width="2.5" fill="none"/>`;
+    const bead = (x, y, r) => Paint.img('beadr', x - r * 1.08, y - r * 1.02, r * 2.16, r * 2.04);
+    const nut = (x, y) => `<image href="${api.game.src('props/nut.webp')}" x="${x - 16}" y="${y - 13}" width="32" height="26"/>`;
     let g = '';
     PRICE.forEach((k, r) => { for (let i = 0; i < k; i++) g += bead(640 + i * 78, [295, 415, 530][r], 36); });
     const card = (x, y, k) => {
       const v = [Math.floor(k / 16), Math.floor(k / 4) % 4, k % 4];
-      let t = `<path d="M${x} ${y + 4} L${x + 330} ${y} L${x + 326} ${y + 128} L${x + 4} ${y + 132} Z" fill="#fbeccb" stroke="#2b1608" stroke-width="4"/>`;
+      let t = Paint.img('strip', x - 10, y - 9, 350, 152);
       for (let i = 0; i < k; i++) t += nut(x + 32 + (i % 4) * 32, y + 36 + Math.floor(i / 4) * 32);
       t += `<path d="M${x + 180} ${y + 16} V${y + 118} M${x + 310} ${y + 16} V${y + 118}" stroke="#6b3c18" stroke-width="8" stroke-linecap="round"/>`;
       v.forEach((q, r) => { t += `<path d="M${x + 180} ${y + 30 + r * 36} H${x + 310}" stroke="#6b3c18" stroke-width="5"/>`; for (let i = 0; i < q; i++) t += bead(x + 204 + i * 30, y + 30 + r * 36, 13); });
@@ -269,14 +271,14 @@
     const b = box(c, 'gm-mask'), f = api.flags, M = MASK[(f.mk || 0) % 3];
     const face = (x, y, m) => (m ? `<path d="M${x - 22} ${y - 26} H${x + 22} V${y + 14} L${x} ${y + 28} L${x - 22} ${y + 14} Z" fill="#fff" stroke="#2b1608" stroke-width="4"/><circle cx="${x - 8}" cy="${y - 4}" r="4"/><circle cx="${x + 8}" cy="${y - 4}" r="4"/>` : `<path d="M${x - 26} ${y - 26} L${x - 12} ${y - 14} H${x + 12} L${x + 26} ${y - 26} L${x + 22} ${y + 8} L${x} ${y + 28} L${x - 22} ${y + 8} Z" fill="#e8873a" stroke="#2b1608" stroke-width="4"/><path d="M${x - 14} ${y - 2} q5 -6 10 0 M${x + 4} ${y - 2} q5 -6 10 0" fill="none" stroke="#2b1608" stroke-width="4"/>`);
     const drop = (x, y) => `<path d="M${x} ${y - 24} Q${x + 24} ${y + 6} ${x} ${y + 22} Q${x - 24} ${y + 6} ${x} ${y - 24}Z" fill="#7fb8d4" stroke="#2b1608" stroke-width="4"/>`;
-    add(b, 'gm-card', 'left:16px;top:120px;width:206px;height:250px;', `<svg viewBox="0 0 206 250" width="206" height="250"><path d="M5 8 L200 4 L202 244 L4 246 Z" fill="#fbeccb" stroke="#2b1608" stroke-width="4"/>${face(38, 56, 0)}${drop(98, 56)}${mark('water', 136, 30, 52)}<path d="M16 100 H190" stroke="#b08a55" stroke-width="3"/>${face(38, 146, 1)}${drop(98, 146)}${mark('fire', 136, 120, 52)}<g transform="translate(0 214) scale(.72)">${face(80, 0, 0)}${face(142, 0, 1)}${face(204, 0, 1)}</g></svg>`);
+    add(b, 'gm-card', 'left:16px;top:120px;width:206px;height:250px;', `<svg viewBox="0 0 206 250" width="206" height="250">${Paint.img('card', -2, -2, 210, 254)}${face(38, 56, 0)}${drop(98, 56)}${mark('water', 136, 30, 52)}<path d="M16 100 H190" stroke="#b08a55" stroke-width="3"/>${face(38, 146, 1)}${drop(98, 146)}${mark('fire', 136, 120, 52)}<g transform="translate(0 214) scale(.72)">${face(80, 0, 0)}${face(142, 0, 1)}${face(204, 0, 1)}</g></svg>`);
     hot(b, '그림 쪽지', 'left:16px;top:120px;width:206px;height:250px;', () => { see(api, '여우들의 쪽지', ['water', 'fire']); say(api, '맨얼굴 여우는 물을 보고 바르게 말하고, 가면 여우는 물을 보고 거꾸로 말해. 맨 밑에는 맨얼굴 하나, 가면 둘. 저 셋 중 참말쟁이는 딱 한 명이야!', 7600, { note: '여우 셋의 비밀' }); api.render(); });
     FX.forEach((x, i) => {
       add(b, 'gm-fox', `left:${x - 112}px;top:188px;width:224px;height:308px;`, `<img src="${api.game.src(`props/fox_${f.fox ? 'f' : 'm'}${i + 1}.webp`)}" alt="">`);
       if (!f.fox) { const [k, no] = M.say[i], r = ['paper', BOXG[k], ...(no ? ['not'] : [])], w = bw([r]); add(b, 'gm-say', `left:${x + 40}px;top:104px;width:${w}px;height:${bh([r]) + 20}px;`, `<img src="${bubble(f, [r], 24)}" alt="">`); }
       hot(b, `여우 ${i + 1}`, `left:${x - 100}px;top:200px;width:200px;height:285px;`, () => { if (f.fox) { say(api, '여우들이 생글생글 웃어.'); return; } const [k, no] = M.say[i]; see(api, '여우들의 말', ['paper', BOXG[k], ...(no ? ['not'] : [])]); api.sfx('tap'); say(api, '여우가 탁자의 상자를 가리키며 말해. 참말일까, 거짓말일까?'); api.render(); });
       const bx = [156, 550, 954][i];
-      add(b, 'gm-tag', `left:${bx + 214}px;top:${606}px;width:74px;height:74px;`, `<svg viewBox="0 0 74 74" width="74" height="74"><path d="M4 5 L70 3 L71 70 L3 71 Z" fill="#fbeccb" stroke="#2b1608" stroke-width="4"/>${mark(BOXG[i], 14, 13, 47)}</svg>`);
+      add(b, 'gm-tag', `left:${bx + 214}px;top:${606}px;width:74px;height:74px;`, `<svg viewBox="0 0 74 74" width="74" height="74">${Paint.img('card', -3, -3, 80, 80)}${mark(BOXG[i], 14, 13, 47)}</svg>`);
       hot(b, `상자 ${['하나', '둘', '셋'][i]}`, `left:${bx}px;top:498px;width:366px;height:200px;`, () => {
         if (f.fox) { say(api, '상자는 비었어.'); return; }
         const t = left(f.jamF); if (t > 0) { say(api, `여우들이 상자를 섞고 있어… ${t}초`); return; }
@@ -303,7 +305,7 @@
       const w = (gs.length * CW + 20) * 0.92; add(b, 'gm-lbl', `left:${x}px;top:${y}px;width:${w}px;height:72px;`, `<img src="${plate(f, gs)}" alt="">`);
       hot(b, n, `left:${x}px;top:${y}px;width:${w}px;height:72px;`, () => { see(api, '지도의 ' + n, gs); api.sfx('tap'); say(api, { '강 이름표': '강 옆에 붙은 이름표야.', '숲 이름표': '나무 여러 그루가 우거진 곳에 두 글자.', '큰 나무 이름표': '마을에서 제일 우람한 나무에도 두 글자. 숲의 이름표와 한 글자가 같아.', '집 이름표': '지붕 밑에 이름표가 하나.', '다른 집 이름표': '여기 지붕 밑에도 똑같은 글자야.' }[n]); api.render(); });
     });
-    if (f.letter) add(b, 'gm-letter', 'left:1206px;top:590px;width:264px;height:238px;', `<img src="${uri(252, 238, `<path d="M4 8 L246 3 L249 232 L5 235 Z" fill="#fff6dd" stroke="#2b1608" stroke-width="4"/><path d="M126 5 V233 M5 119 H248" stroke="#d9c294" stroke-width="2"/>` + lines(f, LETTER, 14, 12))}" alt="">`);
+    if (f.letter) add(b, 'gm-letter', 'left:1206px;top:590px;width:264px;height:238px;', `<img src="${uri(252, 238, `<path d="M126 5 V233 M5 119 H248" stroke="#d9c294" stroke-width="2"/>` + lines(f, LETTER, 14, 12))}" alt="">`);
     if (!f.letter || f.map) return;
     Object.entries(ND).forEach(([k, [x, y]]) => hot(b, '갈림길 ' + k, `left:${x - 32}px;top:${y - 32}px;width:64px;height:64px;border-radius:50%;`, () => {
       const t = left(f.jamM); if (t > 0) { say(api, `붉은 실이 엉켰어. 푸는 중… ${t}초`); return; }
@@ -382,7 +384,7 @@
   const gateClick = (api) => { if (api.flags.gate) api.win(); else { api.sfx('step'); see(api, '수달의 말', trRows('otter', api.flags).flat().filter((g) => G[g])); api.zoom('gate'); } };
 
   const rubImg = (l) => uri(120, 130, `<path d="${l ? 'M6 8 L88 5 L80 40 L92 70 L82 124 L8 122 Z' : 'M30 6 L112 8 L114 122 L34 125 L44 72 L28 40 Z'}" fill="#3b3733" stroke="#17120e" stroke-width="4" stroke-linejoin="round"/>${mark(l ? 'you' : 'lft', l ? 24 : 56, 18, 38, '#f1e7d2', 9)}${mark(l ? 'flower' : 'rgt', l ? 24 : 56, 72, 38, '#f1e7d2', 9)}`);
-  const POSY = uri(120, 130, `<path d="M60 124 L42 62 M60 124 L60 58 M60 124 L80 62 M50 92 L28 84 M70 92 L94 82" stroke="#2d5a2a" stroke-width="7" stroke-linecap="round"/><path d="M42 104 L78 104 L84 126 L36 126 Z" fill="#b8472f" stroke="#2b1608" stroke-width="4" stroke-linejoin="round"/>` + [[34, 46], [62, 28], [90, 48], [62, 62]].map(([x, y]) => [0, 72, 144, 216, 288].map((a) => `<circle cx="${x + 12 * Math.cos((a - 90) / 57.3)}" cy="${y + 12 * Math.sin((a - 90) / 57.3)}" r="9" fill="#fff3dc" stroke="#2b1608" stroke-width="3"/>`).join('') + `<circle cx="${x}" cy="${y}" r="7" fill="#eaa53a" stroke="#2b1608" stroke-width="3"/>`).join(''));
+  const POSY = 'items/posy.webp';
   const LETTERIMG = uri(252, 238, `<path d="M4 8 L246 3 L249 232 L5 235 Z" fill="#fff6dd" stroke="#2b1608" stroke-width="5"/>` + lines({}, LETTER, 14, 16));
 
   Engine.registerRoom({
@@ -439,7 +441,7 @@
         objects: [
           ...signObjs,
           ...SX.map((x, i) => H('stall' + i, [x - 150, 500, 290, 200], NM[i] + ' 가게', (s) => (F(s).open ? '가게 문이 활짝 열렸어.' : '주인이 안 보여. 간판 밑 갈고리가 비어서 아직 안 연 걸까?'))),
-          { id: 'drysg', x: 104, y: 622, w: 112, h: 66, img: (s) => plate(F(s), ['water', 'not']), cls: 'ts-fit', hit: [100, 600, 125, 115], label: '빈 통 팻말', click: (api) => { see(api, '빈 통의 팻말', ['water', 'not']); api.sfx('tap'); say(api, '통을 들여다보니 바싹 말라 텅 비었어. 바닥에 구멍이 났네. 팻말에 두 글자.'); } },
+          { id: 'drysg', x: 104, y: 622, w: 112, h: 66, img: (s) => plate(F(s), ['water', 'not']), cls: 'ts-fit gm-plq', hit: [100, 600, 125, 115], label: '빈 통 팻말', click: (api) => { see(api, '빈 통의 팻말', ['water', 'not']); api.sfx('tap'); say(api, '통을 들여다보니 바싹 말라 텅 비었어. 바닥에 구멍이 났네. 팻말에 두 글자.'); } },
           ...['crab', 'goat', 'cat', 'mole', 'mouse'].flatMap(trader),
           bookObj('e'),
         ],
@@ -449,10 +451,10 @@
         objects: [
           H('shopS', [90, 380, 440, 270], '다람쥐 가게', '유리병마다 도토리와 호두가 가득. 다람쥐는 바빠서 꼬리만 보여.'),
           H('squirrel', [215, 165, 245, 115], '다람쥐 간판', '다람쥐 조각. 앞발 손가락을 세어 보니… 하나, 둘, 셋, 넷. 네 개야!', { look: '다람쥐 조각. 앞발 손가락을 세어 보니… 하나, 둘, 셋, 넷. 네 개야!' }),
-          { id: 'beadsS', x: 588, y: 380, w: 140, h: 215, img: uri(140, 215, [[20, 12], [20, 65], [20, 120], [48, 120]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="12" ry="14" fill="#c4502e" stroke="#2b1608" stroke-width="3.5"/>`).join('')), hit: [555, 350, 190, 315], label: '구슬 셈판', click: (api) => { api.sfx('step'); if (!api.flags.nuts) say(api, '셈판에 구슬이 놓여 있어. 다람쥐가 빈 자루를 흔들어. 이만큼 호두를 담아 달라는 거야!', 5600); api.zoom('count'); }, wrong: '구슬 셈판에는 안 써.' },
+          { id: 'beadsS', x: 588, y: 380, w: 140, h: 215, img: 'props/beads_s.webp', hit: [555, 350, 190, 315], label: '구슬 셈판', click: (api) => { api.sfx('step'); if (!api.flags.nuts) say(api, '셈판에 구슬이 놓여 있어. 다람쥐가 빈 자루를 흔들어. 이만큼 호두를 담아 달라는 거야!', 5600); api.zoom('count'); }, wrong: '구슬 셈판에는 안 써.' },
           H('stageS', [905, 300, 405, 365], '작은 무대', null, { click: (api) => { api.sfx('step'); if (!api.flags.play) { api.flags.play = [0, 0]; say(api, PLAY[0].s[0].t); } api.zoom('stage'); }, wrong: '인형극 무대야. 그건 안 써.' }),
           H('bellS', [1325, 205, 145, 195], '장터 종', null, { click: (api) => { const f = api.flags; see(api, '커다란 장터 종의 이름표', ['big']); api.sfx('tap'); say(api, f.nuts && !f.boat ? `집채만 한 종에 글자 하나. 물건을 한 번 바꿀 때마다 울려. 앞으로 ${5 - (f.tr || 0)}번!` : '집채만 한 종이야! 올려다보니 목이 아파. 글자 하나가 붙어 있어.'); } }),
-          { id: 'bellsg', x: 1357, y: 228, w: 76, h: 78, img: (s) => plate(F(s), ['big']), cls: 'ts-fit' },
+          { id: 'bellsg', x: 1357, y: 228, w: 76, h: 78, img: (s) => plate(F(s), ['big']), cls: 'ts-fit gm-plq' },
           pick('pine', 610, 690, 116, '바닥에 떨어진 솔가지를 주웠어. 숲 냄새가 나.'),
           bookObj('s'),
         ],
@@ -461,8 +463,8 @@
         name: '부두 문', bg: (s) => (F(s).gate ? 'bg/west_open.webp' : 'bg/west.webp'),
         objects: [
           H('hut', [160, 400, 85, 220], '문지기 오두막', '창 안에 배 그림이 잔뜩 붙어 있어.'),
-          { id: 'hutsg', x: 160, y: 330, w: 76, h: 78, img: (s) => plate(F(s), ['house']), cls: 'ts-fit', label: '오두막 문패', click: (api) => { see(api, '오두막 문패', ['house']); api.sfx('tap'); say(api, '오두막 문 위의 문패. 글자 하나야.'); } },
-          { id: 'oilsg', x: 86, y: 622, w: 120, h: 72, img: (s) => plate(F(s), ['fire', 'not']), cls: 'ts-fit', hit: [80, 600, 135, 105], label: '기름통 팻말', click: (api) => { see(api, '기름통의 팻말', ['fire', 'not']); api.sfx('tap'); say(api, '등잔 기름통이야. 기름 냄새가 코를 찔러. 큼지막한 팻말에 두 글자. 뭘 조심하라는 걸까?', 5200); } },
+          { id: 'hutsg', x: 160, y: 330, w: 76, h: 78, img: (s) => plate(F(s), ['house']), cls: 'ts-fit gm-plq', label: '오두막 문패', click: (api) => { see(api, '오두막 문패', ['house']); api.sfx('tap'); say(api, '오두막 문 위의 문패. 글자 하나야.'); } },
+          { id: 'oilsg', x: 86, y: 622, w: 120, h: 72, img: (s) => plate(F(s), ['fire', 'not']), cls: 'ts-fit gm-plq', hit: [80, 600, 135, 105], label: '기름통 팻말', click: (api) => { see(api, '기름통의 팻말', ['fire', 'not']); api.sfx('tap'); say(api, '등잔 기름통이야. 기름 냄새가 코를 찔러. 큼지막한 팻말에 두 글자. 뭘 조심하라는 걸까?', 5200); } },
           H('gate', [640, 300, 320, 310], '부두 문', null, { click: gateClick, wrong: '문이 아니라 수달에게 줘야 할까?' }),
           { id: 'minimap', x: 1203, y: 302, w: 262, h: 146, img: 'props/minimap.webp', hit: [1195, 290, 275, 145], label: '마을 지도', click: (api) => { api.sfx('step'); api.zoom('map'); }, use: { letter: (api) => { api.flags.letter = true; api.take('letter'); api.sfx('scrape'); api.zoom('map'); say(api, '안내문을 지도 옆에 붙였어. 왼쪽 다리에서 출발해 갈림길을 차례로 누르면 붉은 실로 길을 그을 수 있어.', 6400); } }, wrong: '지도에는 안 맞아.' },
           ...[1147, 1262, 1378].map((x, i) => ({ id: 'fx' + i, x: x - 48, y: 440, w: 96, h: 131, img: (s) => `props/fox_${F(s).fox ? 'f' : 'm'}${i + 1}.webp`, cls: 'ts-fit' })),

@@ -85,7 +85,7 @@
   function ringWidget(c, api) {
     const b = box(c, 'mb-rings'), f = api.flags, r = f.rg || (f.rg = [1, 1, 1, 1]);
     const yy = (i) => (r[i] ? 442 : 632), mv = f.rmv; f.rmv = null; let g = '';
-    RX.forEach((x, i) => { if (i > 2) return; const u = RX[i + 1] + (r[i + 1] ? 48 : 62), v = x - (r[i] ? 48 : 62), d = `M${v} ${yy(i)} Q${(u + v) / 2} ${Math.max(yy(i), yy(i + 1)) + 54} ${u} ${yy(i + 1)}`; g += `<path d="${d}" fill="none" stroke="#2b1608" stroke-width="13"/><path d="${d}" fill="none" stroke="#b98a4a" stroke-width="8"/><path d="${d}" fill="none" stroke="#f0d49a" stroke-width="7" stroke-dasharray="3 8"/>`; });
+    RX.forEach((x, i) => { if (i > 2) return; const u = RX[i + 1] + (r[i + 1] ? 48 : 62), v = x - (r[i] ? 48 : 62), d = `M${v} ${yy(i)} Q${(u + v) / 2} ${Math.max(yy(i), yy(i + 1)) + 54} ${u} ${yy(i + 1)}`; g += Paint.rope(d, 9); });
     add(b, 'mb-svg', 'left:0;top:0;width:1600px;height:900px;', `<svg viewBox="0 0 1600 900">${g}</svg>`);
     RX.forEach((x, i) => { const on = r[i], w = on ? 152 : 180, h = on ? 248 : 180, e = add(b, 'mb-ring', `left:${x - w / 2}px;top:${yy(i) - h / 2}px;width:${w}px;height:${h}px;`, im(api, on ? 'props/ring_on.webp' : 'props/ring_off.webp')); if (mv === i && e.animate) e.animate(on ? [{ transform: 'translateY(190px)' }, { transform: 'translateY(-14px)', offset: 0.75 }, { transform: 'none' }] : [{ transform: 'translate(70px,-190px)' }, { transform: 'translate(40px,-60px)', offset: 0.35 }, { transform: 'translateY(16px)', offset: 0.8 }, { transform: 'none' }], { duration: 380, easing: 'ease-in' }); });
     add(b, 'ts-cap', 'left:1230px;top:616px;width:220px;', '이쪽이 맨 앞 ▶');
@@ -324,8 +324,8 @@
           LAMP('lampF', 200), LAMP('lampG', 1308),
           H('bigmirror', [330, 200, 225, 210], '화장대 거울', '내 얼굴이 비쳐. 거울 속 방도 그대로네.'),
           H('stool', [355, 530, 150, 175], '동그란 의자', '푹신해 보이는데, 바닥에 못으로 박혀 있어.'),
-          { id: 'mirO', img: 'props/mirror.webp', x: 604, y: 566, w: 92, h: 86, cls: 'ts-fit mb-big', show: (s) => !F(s).mr, label: '네모 거울', click: (api) => { api.flags.mr = true; api.give('mirror'); api.sfx('pick'); say(api, '벽에 기대 둔 네모 거울을 챙겼어.'); } },
-          { id: 'botO', img: 'props/bottle.webp', x: 1276, y: 566, w: 76, h: 140, cls: 'ts-fit mb-big', show: (s) => !F(s).bt, label: '유리병', click: (api) => { api.flags.bt = true; api.give('bottle'); api.sfx('pick'); say(api, '빈 유리병을 챙겼어.'); } },
+          { id: 'mirO', img: 'props/mirror.webp', x: 604, y: 566, w: 92, h: 86, cls: 'ts-fit mb-big mb-low', show: (s) => !F(s).mr, label: '네모 거울', click: (api) => { api.flags.mr = true; api.give('mirror'); api.sfx('pick'); say(api, '벽에 기대 둔 네모 거울을 챙겼어.'); } },
+          { id: 'botO', img: 'props/bottle.webp', x: 1276, y: 566, w: 76, h: 140, cls: 'ts-fit mb-big mb-low', show: (s) => !F(s).bt, label: '유리병', click: (api) => { api.flags.bt = true; api.give('bottle'); api.sfx('pick'); say(api, '빈 유리병을 챙겼어.'); } },
           H('hats', [845, 100, 385, 100], '모자 선반', '모자가 셋. 요리가 찾는 모자는 아니야. 먼지가 앉았어.'),
           H('balls', [880, 235, 340, 75], '공과 둥근 상자', '저글링 공들이 얌전히 쉬고 있어.'),
           { id: 'cylS', img: 'items/cyl.webp', x: 868, y: 390, w: 128, h: 158, cls: 'ts-fit mb-big', show: (s) => !!F(s).cyl },

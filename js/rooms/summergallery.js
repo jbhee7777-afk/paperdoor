@@ -169,10 +169,8 @@
 
   /* ── 7 첫째 그림: 옛날에 맨 가지 ── */
   const BR = [884, 470], HF = [1345, 196], BA = (Math.atan2(HF[1] - BR[1], HF[0] - BR[0]) * 180) / Math.PI;
-  const leaf = (x, y, r, s, c) => `<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M0 0C5 -9 15 -15 21 -11C28 -15 36 -8 41 0C36 8 28 14 21 11C15 15 5 9 0 0ZM0 0H33" fill="${c}" stroke="#4a4a22" stroke-width="1.8"/>`;
-  const limb = (now) => (now
-    ? `<path d="M0 -17C90 -26 180 -4 290 -13C380 -20 450 -8 522 -4L524 4C450 6 380 -2 290 9C180 20 90 2 0 19Z" fill="#8a6a48" stroke="#3a2614" stroke-width="3.4"/><path d="M20 -4C110 -12 190 10 300 -2M60 9C130 0 200 14 260 6M330 -9Q410 -12 480 -3" fill="none" stroke="#4d3520" stroke-width="2.2"/><path d="M150 -14Q178 -44 214 -58M330 8Q352 34 392 48M420 -14Q440 -34 466 -42" fill="none" stroke="#6a4d30" stroke-width="8" stroke-linecap="round"/>${[[214, -58, -40, 1.1], [200, -52, -110, 0.9], [160, -26, -120, 0.9], [392, 48, 30, 1.1], [372, 40, 95, 0.9], [350, 26, 120, 0.8], [466, -42, -30, 1], [446, -36, -105, 0.9], [90, -18, -75, 0.9], [250, 14, 75, 1], [120, 14, 100, 0.8], [290, -14, -70, 0.9], [520, 0, 20, 1], [512, 2, 80, 0.8]].map((a, i) => leaf(...a, ['#a9b25a', '#94a24c', '#bcc06a'][i % 3])).join('')}`
-    : `<path d="M0 -6Q60 -10 128 -2L128 2Q60 4 0 7Z" fill="#8fa552" stroke="#43501f" stroke-width="2.4"/>${leaf(126, 0, 0, 0.8, '#b9d36a')}${leaf(84, -4, -65, 0.7, '#a9c65c')}${leaf(58, 2, 70, 0.7, '#b9d36a')}`);
+  // 가지 그림 (밑동이 0,0에 온다): 지금은 굵은 가지, 옛날은 갓 돋은 새순
+  const limb = (now) => (now ? Paint.img('twig', 0, -150, 560, 232, 'transform="rotate(4)"') : Paint.img('twig', 0, -62, 176, 96, 'transform="rotate(4)" style="filter:hue-rotate(28deg) brightness(1.25)"'));
   function oakWidget(c, api) {
     const b = box(c, 'sg-oak'), f = api.flags, a = f.ang == null ? 18 : f.ang, tied = f.tied;
     add(b, 'sg-art' + (f.past ? ' past' : ''), 'left:40px;top:232px;width:900px;height:556px;', im(api, 'props/d_oak.webp'));
@@ -180,7 +178,7 @@
     add(b, 'sg-hiframe' + (ok && !f.past ? ' open' : ''), `left:${HF[0] - 120}px;top:${HF[1] - 95}px;width:240px;height:190px;`, ok && !f.past && !f.pen ? '' : '<i></i>');
     const ang = tied || f.past ? a : 18, tw = add(b, 'sg-limb' + (f.past ? ' twig' : ''), `left:${BR[0]}px;top:${BR[1] - 80}px;width:${f.past ? 190 : 560}px;height:160px;transform:rotate(${ang}deg);`, `<svg viewBox="0 -80 ${f.past ? 190 : 560} 160" width="${f.past ? 190 : 560}" height="160">${limb(!f.past && tied)}</svg>`);
     if (!f.past && !tied) tw.firstChild.innerHTML = `<g transform="scale(.36 .5)">${limb(true)}</g>`;
-    if (tied) { const r = (a * Math.PI) / 180, x = BR[0] + Math.cos(r) * 92, y = BR[1] + Math.sin(r) * 92; add(b, 'ts-svg', 'left:0;top:0;width:1600px;height:900px;', `<svg viewBox="0 0 1600 900" width="1600" height="900" fill="none"><path d="M${x} ${y}Q${(x + 850) / 2 + 22} ${(y + 380) / 2} 846 372" stroke="#5e2a26" stroke-width="13" stroke-linecap="round"/><path d="M${x} ${y}Q${(x + 850) / 2 + 22} ${(y + 380) / 2} 846 372" stroke="#cf7f78" stroke-width="8" stroke-linecap="round"/><path d="M${x - 9} ${y - 14}q14 -12 20 4q-4 14 -20 24q-16 -10 -14 -20q2 -10 14 -8Z" fill="#cf7f78" stroke="#5e2a26" stroke-width="3"/></svg>`); }
+    if (tied) { const r = (a * Math.PI) / 180, x = BR[0] + Math.cos(r) * 92, y = BR[1] + Math.sin(r) * 92; add(b, 'ts-svg', 'left:0;top:0;width:1600px;height:900px;', `<svg viewBox="0 0 1600 900" width="1600" height="900" fill="none"><path d="M${x} ${y}Q${(x + 850) / 2 + 22} ${(y + 380) / 2} 846 372" stroke="#5e2a26" stroke-width="13" stroke-linecap="round"/><path d="M${x} ${y}Q${(x + 850) / 2 + 22} ${(y + 380) / 2} 846 372" stroke="#cf7f78" stroke-width="8" stroke-linecap="round"/>${Paint.img('bow', -36, -26, 72, 58, `transform="translate(${x} ${y}) rotate(${a + 90})"`)}</svg>`); }
     if (f.past) {
       let cur = a;
       tw.setAttribute('aria-label', '어린 가지');

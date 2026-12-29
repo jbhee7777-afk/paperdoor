@@ -730,7 +730,7 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 .gm-doll, .gm-flower, .gm-say, .gm-fox, .gm-card, .gm-tag, .gm-lbl, .gm-letter, .gm-empty { pointer-events: none !important; }
 .gm-doll { transition: left 0.9s ease-in-out; }
 .gm-doll img, .gm-fox img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
-.gm-doll img { filter: drop-shadow(3px 0 0 #fff6dd) drop-shadow(-3px 0 0 #fff6dd) drop-shadow(0 -3px 0 #fff6dd) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45)); }
+.gm-doll img { filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.5)); }
 .gm-doll::after { content: ''; position: absolute; left: 50%; bottom: -46px; width: 10px; height: 50px; margin-left: -5px; background: #8a5426; border: 2px solid #2b1608; border-radius: 4px; }
 .gm-flower { transition: left 0.9s ease-in-out; z-index: 2; }
 .gm-say img, .gm-lbl img, .gm-letter img { width: 100%; height: 100%; display: block; }
@@ -755,7 +755,7 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 .obj.gm-flip img { transform: scaleX(-1); }
 .obj.gm-top { z-index: 60 !important; }
 .obj.gm-bookbtn { filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5)); }
-.obj.gm-pick { filter: brightness(1.25) drop-shadow(0 5px 4px rgba(0, 0, 0, 0.55)); }
+.obj.gm-pick { filter: brightness(0.94) saturate(0.95) drop-shadow(0 4px 2px rgba(10, 4, 0, 0.6)); }
 
 /* 23장 담비 마술사의 상자 */
 .mb-hole, .mb-piece, .mb-knob, .mb-lid, .mb-ball, .mb-svg, .mb-coin, .mb-eye { pointer-events: none !important; }
@@ -864,3 +864,8 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 .ss-btn:active, .ts-ok:active, .gm-btn:active, .fi-write:active, .sg-btn:active { transform: translateY(2px); }
 .ct-card, .ts-panel { border: 0; border-radius: 0; background: none; box-shadow: none; border-image: url('../assets/common/panel.webp') 40 fill / 34px / 4px stretch; filter: drop-shadow(0 9px 10px rgba(0, 0, 0, 0.5)); }
 .ct-beat { background: url('../assets/common/dialface.webp') center / 100% 100% no-repeat; box-shadow: none; width: 84px; height: 85px; left: 358px; top: 280px; }
+.obj.gm-plq img { object-fit: fill; background: url('../assets/common/strip.webp') center / 100% 100% no-repeat; }
+.gm-lbl img { background: url('../assets/common/strip.webp') center / 100% 100% no-repeat; } .gm-letter img { background: url('../assets/common/card.webp') center / 100% 100% no-repeat; }
+.ts-num { border: 0; border-radius: 0; background: url('../assets/common/card.webp') center / 100% 100% no-repeat; }
+.ts-arrow, .mb-arrow { border: 0; border-radius: 0; box-shadow: none; background: none; border-image: url('../assets/common/brass.webp') 14 28 fill / 8px 16px stretch; color: #fff6d6; font-weight: 700; text-shadow: 0 2px 0 #2a1604, 0 0 5px #2a1604; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.5)); }
+.ts-arrow:hover, .mb-arrow:hover { background: none; filter: brightness(1.12) drop-shadow(0 3px 2px rgba(0, 0, 0, 0.5)); } .mb-arrow:active { box-shadow: none; }

@@ -51,5 +51,6 @@
 - 방 파일에서 `window.__game`을 직접 부르지 않는다.
 - 방의 `frame: 'bg/frame'`은 모든 벽 맨 앞에 깔리는 방 고유의 틀(구도)이다 (`tools/art/frames.mjs`). 틀은 누르는 곳을 가리지 않는다. 화면 가장자리 80px 안쪽에는 중요한 물건을 두지 않는다.
 - 캐릭터 오브젝트에 `blink: 'props/xxx_blink'`(또는 함수)를 주면 몇 초마다 눈을 깜빡인다. 눈꺼풀 그림은 `tools/art/blink.mjs`에서 캐릭터 눈 위치에 맞춰 만든다.
+- 확대 화면의 종이·나무판·단추·밧줄은 CSS 색칠이나 SVG 도형으로 새로 그리지 않고 공용 재질을 쓴다: 그림은 `assets/common/*.webp`(card·strip·panel·btn·frame·tag·brass…), SVG 안에서는 `js/paint.js`의 `Paint.img`·`Paint.rope`·`Paint.hose`·`Paint.rod`. 방에 놓인 물건은 배경보다 밝거나 흰 테가 생기지 않게 맞춘다.
 - 그림 속 숫자는 `<text>` 대신 `digits()`(ink.mjs)로 그린다 (기기마다 글꼴이 달라지지 않게).
 - 배포용 가벼운 판: `npm run build` → `dist/` (SVG를 WebP로 구움). 글꼴은 `assets/fonts/` 내장.

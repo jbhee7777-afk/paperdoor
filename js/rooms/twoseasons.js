@@ -176,7 +176,7 @@
     for (let n = 0; n < RINGS; n++) g += `<path d="${path(edge(n), 1)}" fill="${on.includes(n + 1) ? '#e88f4a' : n % 2 ? '#dba868' : '#e3b577'}" stroke="none"/>`;
     g += `<path d="${path(edge(RINGS), 1)}" fill="#c98d4e"/>`;
     for (let n = 1; n <= RINGS; n++) g += `<path d="${path(edge(n), 1)}" fill="none" stroke="#6d3c17" stroke-width="3.4" opacity=".9"/><path d="${path(edge(n) + 0.007, 1)}" fill="none" stroke="#8d5526" stroke-width="2.4" opacity=".35"/>`;
-    g += '<path d="M459 477 L520 300 M459 477 L300 560 M459 477 L560 640" stroke="#7a4a20" stroke-width="2.5" opacity=".45" fill="none"/>';
+    g += `<image href="${api.game.src('props/ringgrain.webp')}" x="${cx - rx}" y="${cy - ry}" width="${rx * 2}" height="${ry * 2}" preserveAspectRatio="none"/>`; // 나뭇결·갈라진 금
     const d = add(b, 'ts-ringsvg', 'inset:0;', `<svg viewBox="0 0 1600 900" width="1600" height="900">${g}</svg>`);
     const s = d.querySelector('svg'); s.setAttribute('role', 'button'); s.setAttribute('aria-label', '나이테');
     s.onclick = (e) => {

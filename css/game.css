@@ -894,5 +894,6 @@ button:focus-visible, .clickable:focus-visible { outline: 3px dashed var(--brass
 .sg-switch { border: 0; border-radius: 0; background: none; border-image: url('../assets/common/panel.webp') 26 fill / 14px / 4px stretch; }
 .sg-sign { background: url('../assets/common/btn.webp') center / 100% 100% no-repeat; }
 .sg-cardbox { border-image: url('../assets/common/parch.webp') 60 / 46px stretch; }
-.ss-tick, .ss-hook { border: 0; border-radius: 0; background: url('../assets/common/card.webp') center / 100% 100% no-repeat; box-shadow: none; color: #2b1608; text-shadow: none; }
+.ss-tick span, .ss-hook span { border-radius: 0; background: url('../assets/common/card.webp') center / 100% 100% no-repeat; box-shadow: none; color: #2b1608; text-shadow: none; }
+.ss-tick:hover span, .ss-tick.on span, .ss-hook.on span { background: url('../assets/common/card.webp') center / 100% 100% no-repeat; } .ss-tick.on span, .ss-hook.on span { color: #a32a14; box-shadow: none; }
 .ss-wavecard { border: 0; border-radius: 0; background: url('../assets/common/card.webp') center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 5px 5px rgba(10, 4, 0, 0.5)); }

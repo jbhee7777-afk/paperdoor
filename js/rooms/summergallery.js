@@ -170,7 +170,7 @@
   /* ── 7 첫째 그림: 옛날에 맨 가지 ── */
   const BR = [884, 470], HF = [1345, 196], BA = (Math.atan2(HF[1] - BR[1], HF[0] - BR[0]) * 180) / Math.PI;
   // 가지 그림 (밑동이 0,0에 온다): 지금은 굵은 가지, 옛날은 갓 돋은 새순
-  const limb = (now) => (now ? Paint.img('twig', 0, -150, 560, 232, 'transform="rotate(4)"') : Paint.img('twig', 0, -62, 176, 96, 'transform="rotate(4)" style="filter:hue-rotate(28deg) brightness(1.25)"'));
+  const limb = (now) => (now ? Paint.img('twig', 0, -150, 560, 232, 'transform="rotate(4)" style="filter:saturate(.62) brightness(1.08)"') : Paint.img('twig', 0, -62, 176, 96, 'transform="rotate(4)" style="filter:hue-rotate(10deg) saturate(.8) brightness(1.22)"'));
   function oakWidget(c, api) {
     const b = box(c, 'sg-oak'), f = api.flags, a = f.ang == null ? 18 : f.ang, tied = f.tied;
     add(b, 'sg-art' + (f.past ? ' past' : ''), 'left:40px;top:232px;width:900px;height:556px;', im(api, 'props/d_oak.webp'));
@@ -178,7 +178,7 @@
     add(b, 'sg-hiframe' + (ok && !f.past ? ' open' : ''), `left:${HF[0] - 120}px;top:${HF[1] - 95}px;width:240px;height:190px;`, ok && !f.past && !f.pen ? '' : '<i></i>');
     const ang = tied || f.past ? a : 18, tw = add(b, 'sg-limb' + (f.past ? ' twig' : ''), `left:${BR[0]}px;top:${BR[1] - 80}px;width:${f.past ? 190 : 560}px;height:160px;transform:rotate(${ang}deg);`, `<svg viewBox="0 -80 ${f.past ? 190 : 560} 160" width="${f.past ? 190 : 560}" height="160">${limb(!f.past && tied)}</svg>`);
     if (!f.past && !tied) tw.firstChild.innerHTML = `<g transform="scale(.36 .5)">${limb(true)}</g>`;
-    if (tied) { const r = (a * Math.PI) / 180, x = BR[0] + Math.cos(r) * 92, y = BR[1] + Math.sin(r) * 92; add(b, 'ts-svg', 'left:0;top:0;width:1600px;height:900px;', `<svg viewBox="0 0 1600 900" width="1600" height="900" fill="none"><path d="M${x} ${y}Q${(x + 850) / 2 + 22} ${(y + 380) / 2} 846 372" stroke="#5e2a26" stroke-width="13" stroke-linecap="round"/><path d="M${x} ${y}Q${(x + 850) / 2 + 22} ${(y + 380) / 2} 846 372" stroke="#cf7f78" stroke-width="8" stroke-linecap="round"/>${Paint.img('bow', -36, -26, 72, 58, `transform="translate(${x} ${y}) rotate(${a + 90})"`)}</svg>`); }
+    if (tied) { const r = (a * Math.PI) / 180, x = BR[0] + Math.cos(r) * 92, y = BR[1] + Math.sin(r) * 92; add(b, 'ts-svg', 'left:0;top:0;width:1600px;height:900px;', `<svg viewBox="0 0 1600 900" width="1600" height="900" fill="none"><path d="M${x} ${y}Q${(x + 850) / 2 + 22} ${(y + 380) / 2} 846 372" stroke="#4a1614" stroke-width="13" stroke-linecap="round"/><path d="M${x} ${y}Q${(x + 850) / 2 + 22} ${(y + 380) / 2} 846 372" stroke="#b5473f" stroke-width="8" stroke-linecap="round"/>${Paint.img('bow', -36, -26, 72, 58, `transform="translate(${x} ${y}) rotate(${a + 90})" style="filter:saturate(.72)"`)}</svg>`); }
     if (f.past) {
       let cur = a;
       tw.setAttribute('aria-label', '어린 가지');
